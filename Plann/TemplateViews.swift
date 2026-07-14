@@ -91,7 +91,7 @@ struct TemplateEditSheet: View {
     @State private var title = ""
     @State private var categoryID: PersistentIdentifier?
     @State private var recurrence = Recurrence.weekly.rawValue
-    @State private var weekday = 1          // 1=월..7=일
+    @State private var weekdays: Set<Int> = [1]   // 1=월..7=일, 다중 선택
     @State private var useRange = false
     @State private var start = Date()
     @State private var end = Calendar.current.date(byAdding: .month, value: 3, to: Date()) ?? Date()
@@ -124,12 +124,7 @@ struct TemplateEditSheet: View {
                         }
                     }
                     if needsWeekday {
-                        Picker(L("요일", "Weekday"), selection: $weekday) {
-                            ForEach(1...7, id: \.self) { wd in
-                                Text(TemplateFormat.weekdayName(wd)).tag(wd)
-                            }
-                        }
-                        .pickerStyle(.segmented)
+                        WeekdayChips(selection: $weekdays)
                     }
                 }
                 Section {
@@ -153,7 +148,8 @@ struct TemplateEditSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(L("취소", "Cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("저장", "Save")) { save() }
-                        .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty
+                                  || (needsWeekday && weekdays.isEmpty))
                 }
             }
             .onAppear(perform: load)
@@ -175,7 +171,8 @@ struct TemplateEditSheet: View {
         title = t.title
         categoryID = t.category?.persistentModelID
         recurrence = t.recurrence
-        weekday = t.weekday ?? 1
+        let eff = t.effectiveWeekdays
+        weekdays = eff.isEmpty ? [1] : Set(eff)
         if let s = t.startDate, let e = t.endDate {
             useRange = true; start = s; end = e
         }
@@ -185,7 +182,8 @@ struct TemplateEditSheet: View {
         let target = template ?? TaskTemplate(title: "")
         target.title = title.trimmingCharacters(in: .whitespaces)
         target.recurrence = recurrence
-        target.weekday = needsWeekday ? weekday : nil
+        target.weekdaysMask = needsWeekday ? WeekdayMask.encode(weekdays) : 0
+        target.weekday = needsWeekday ? weekdays.min() : nil   // 구버전 CloudKit 호환 미러링
         target.category = categoryID.flatMap { cid in cats.first { $0.persistentModelID == cid } }
         target.startDate = useRange ? PlannCalendar.startOfDay(start) : nil
         target.endDate = useRange ? PlannCalendar.startOfDay(end) : nil
@@ -289,5 +287,30 @@ struct TemplateLoadSheet: View {
         }
         resultMessage = L("\(total)개의 할 일을 추가했어요.", "Added \(total) tasks.")
         selected.removeAll()
+    }
+}
+
+// 요일 다중 선택 칩 (월~일 7개 토글, our 1=월..7=일)
+struct WeekdayChips: View {
+    @Binding var selection: Set<Int>
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(1...7, id: \.self) { wd in
+                let isOn = selection.contains(wd)
+                Button {
+                    if isOn { selection.remove(wd) } else { selection.insert(wd) }
+                } label: {
+                    Text(TemplateFormat.weekdayName(wd))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(isOn ? .white : Paper.ink2)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background(Capsule().fill(isOn ? Paper.secWeek : Paper.bg2))
+                        .overlay(Capsule().stroke(Paper.lineStrong, lineWidth: isOn ? 0 : 1))
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 }

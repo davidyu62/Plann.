@@ -117,7 +117,8 @@ TaskTemplate               // 사전 정의 할 일 (재사용 · 불러오기)
   title: String
   note: String?
   category: Category?
-  weekday: Int?            // 1=월 ... 7=일 (특정 요일 배치, 옵션)
+  weekday: Int?            // [레거시] 1=월..7=일 단일 요일. 마이그레이션 fallback + 구버전 CloudKit 호환용
+  weekdaysMask: Int        // 다중 요일 비트마스크 bit0=월(1)..bit6=일(64). 0=미지정(레거시 weekday 참조). 예: 월수금=21
   recurrence: Int          // 0=없음 1=매일 2=매주 3=격주 4=매월
   startDate: Date?         // 기간 시작 (옵션)
   endDate: Date?           // 기간 끝 (옵션)
@@ -226,7 +227,7 @@ TabView
 
 ### 5.6 할 일 템플릿
 - 반복·정례 할 일을 미리 정의하는 목록. 각 항목: 제목 · 카테고리 색 · **요일/주기 배지**(예: 매주 월·수·금, 매일, 매주 금, 격주 토).
-- 만들 때 **요일(weekday)** 과 **주기(recurrence)** 또는 **기간(startDate~endDate)** 을 지정.
+- 만들 때 **요일(여러 개 선택 가능, `weekdaysMask`)** 과 **주기(recurrence)** 또는 **기간(startDate~endDate)** 을 지정. 편집 시트는 월~일 **요일 칩 다중 토글**(`WeekdayChips`), 최소 1개 선택. 예: "월·수·금 헬스", "화·목 유산소". 불러오면 선택한 모든 요일에 반복 Task 생성.
 - 주간(§5.2)의 **불러오기**가 이 목록을 참조해 해당 주의 매칭 요일에 Task를 생성한다. 설정에서도 접근 가능.
 
 ### 5.8 다이어리 구성 (Option B 전용) — **페이지형 자유 바인더 (v0.10)**
@@ -403,6 +404,7 @@ TabView
 ---
 
 ## 12. 변경 이력
+- **v0.15 (2026-07-14):** 할 일 템플릿 **다중 요일 선택**(§3·§5.6). `TaskTemplate.weekdaysMask` 비트마스크 추가(bit0=월..bit6=일), 레거시 `weekday`는 fallback·구버전 CloudKit 호환 미러(저장 시 최소 요일 미러링)로 유지. `effectiveWeekdays` 규칙: mask 우선 → 단일 weekday → 빈 집합. `TemplateEngine.occurrences`가 요일 집합을 받아 weekly/biweekly는 요일별 7·14일 시퀀스를 병합 후 정렬, monthly는 요일별 그 달 첫 등장(상한 weekly 800/monthly 400로 상향). 편집 시트 segmented Picker → 요일 칩 다중 토글(`WeekdayChips`, `Paper.secWeek` 강조), 요일 0개 시 저장 disabled. 배지 "매주 월·수·금" 다중 표기 + 요일/주기명 한·영(`L`). 시뮬레이터 검증(칩 UI·주간 요일별 생성), BUILD SUCCEEDED. *브랜치 `feat/template-weekdays`.*
 - **v0.14 (2026-07-14):** **"오늘로 가기" 허브** 추가(§5.8·§14.2·§10.1). 다이어리 바인더 하단 페이지 바 왼쪽에 `[오늘]` 버튼(해 아이콘·데일리색) 추가 — 탭 시 오늘이 포함된 페이지를 **데일리→위클리→먼슬리→연간** 우선순위로 탐색해 이동, 없으면 확인 알럿 후 **오늘 데일리 1장 생성**(리워드 게이트 무료 예외). 판정은 `PageKind.sortDate(for:)` 동등 비교(주 경계는 월요일 시작 고정). 현재 페이지가 오늘 페이지면 버튼 흐림. 페이지 생성 로직을 `Diary.insertPage(kind:anchor:in:)` 공용 헬퍼로 추출해 추가 카탈로그(`PagePickerSheet`)와 오늘 버튼이 공유(동작 불변). **`samePeriod` weekly 분기 버그 수정**(`year+weekOfYear` → `startOfWeek` 비교, 연말·연초에 걸친 주가 어긋나던 문제 — `openExisting` 경유 이동도 함께 안전해짐). 빌드 성공(BUILD SUCCEEDED). *브랜치 `feat/today-hub`.*
 - **v0.13 (2026-07-14):** 사용자 피드백 반영. ① **주간속지 할 일 수정·삭제** — 할 일 행을 `GoalRow`로 교체(탭/길게눌러 수정·삭제, ⋯ 어포던스). ② **개인일정 기간(여러 날) 지원** — `PlanEvent.endDate`를 종료 날짜 의미로 확장(`isMultiDay`), `events(on:)`가 시작~종료 걸치는 모든 날 반환·달력 셀에 매일 표시. ③ **일정 색 선택** — `PlanEvent.colorHex` 추가, 편집 시트에 색 팔레트(8종, `Palette.coverColors` 재사용). 카테고리 의존 제거(일정은 자체 색으로 구분). 빌드 성공.
 - **v0.12 (2026-07-13):** ① **주 시작 요일 의미 분리** — 설정은 **달력 요일 열 표시 순서만** 결정, "한 주" 경계는 **항상 월~일 고정**(`PlannCalendar.displayWeekStart` vs `planWeekStart`). 표시=일요일이어도 13일(월) 선택 시 12 제외·13~19 강조(일요일 열은 다음 줄로 넘어가 강조). 설정 변경 즉시 반영(`@AppStorage` 관찰), 주간속지 오늘=주간색·일요일=빨강으로 정정. ② **개인일정(PlanEvent) 기능 추가** — 약속 등 특정 일시 이벤트(제목·날짜·종일/시간·카테고리색·메모, 완료 개념 없음). 월 달력 날짜 셀에 색 막대 표시, 선택한 날 상세와 데일리(§5.5)에서 등록·수정·삭제(`EventEditSheet`·`EventRow`, `diary.events(on:)`). 스키마에 `PlanEvent` 추가. 빌드 성공.

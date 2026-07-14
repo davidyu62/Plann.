@@ -205,7 +205,8 @@ enum Recurrence: Int, CaseIterable, Identifiable {
     var uuid: UUID = UUID()   // 생성된 Task와 연결하는 안정적 식별자
     var title: String = ""
     var note: String?
-    var weekday: Int?          // 1=월 ... 7=일 (특정 요일)
+    var weekday: Int?          // [레거시] 1=월..7=일 단일 요일. 마이그레이션 fallback + 구버전 CloudKit 호환용
+    var weekdaysMask: Int = 0  // [신규] 다중 요일 비트마스크. bit0=월(our 1)..bit6=일(our 7). 0=미지정(레거시 weekday 참조)
     var recurrence: Int = Recurrence.weekly.rawValue
     var startDate: Date?
     var endDate: Date?
@@ -215,6 +216,26 @@ enum Recurrence: Int, CaseIterable, Identifiable {
 
     init(title: String) {
         self.title = title
+    }
+}
+
+// our-weekday(1=월..7=일) 집합 ↔ 비트마스크(bit0=월..bit6=일)
+enum WeekdayMask {
+    static func encode(_ days: Set<Int>) -> Int {
+        days.filter { (1...7).contains($0) }.reduce(0) { $0 | (1 << ($1 - 1)) }
+    }
+    static func decode(_ mask: Int) -> Set<Int> {
+        Set((1...7).filter { mask & (1 << ($0 - 1)) != 0 })
+    }
+}
+
+extension TaskTemplate {
+    // 유효 요일 집합: mask≠0이면 마스크 비트, mask==0이고 weekday≠nil이면 레거시 단일 요일, 둘 다 없으면 빈 배열.
+    // 항상 월→일(1..7) 오름차순.
+    var effectiveWeekdays: [Int] {
+        if weekdaysMask != 0 { return WeekdayMask.decode(weekdaysMask).sorted() }
+        if let wd = weekday, (1...7).contains(wd) { return [wd] }
+        return []
     }
 }
 

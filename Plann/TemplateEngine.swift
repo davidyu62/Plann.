@@ -14,7 +14,7 @@ enum TemplateEngine {
         guard end >= start else { return 0 }
 
         let rec = Recurrence(rawValue: template.recurrence) ?? .weekly
-        let dates = occurrences(rec: rec, weekday: template.weekday, start: start, end: end, cal: cal)
+        let dates = occurrences(rec: rec, weekdays: template.effectiveWeekdays, start: start, end: end, cal: cal)
 
         var created = 0
         let existing = diary.tasks ?? []
@@ -35,7 +35,7 @@ enum TemplateEngine {
         return created
     }
 
-    private static func occurrences(rec: Recurrence, weekday: Int?, start: Date, end: Date, cal: Calendar) -> [Date] {
+    private static func occurrences(rec: Recurrence, weekdays: [Int], start: Date, end: Date, cal: Calendar) -> [Date] {
         var out: [Date] = []
         switch rec {
         case .none:
@@ -50,29 +50,34 @@ enum TemplateEngine {
             }
         case .weekly, .biweekly:
             let step = (rec == .biweekly) ? 2 : 1
-            guard var d = firstMatchingWeekday(weekday ?? 1, from: start, cal: cal) else { break }
-            while d <= end {
-                out.append(d)
-                guard let n = cal.date(byAdding: .day, value: 7 * step, to: d) else { break }
-                d = n
-                if out.count > 200 { break }
+            let days = weekdays.isEmpty ? [1] : weekdays   // 기존 `weekday ?? 1`(월요일 fallback) 의미 보존
+            outer: for wd in days {
+                guard var d = firstMatchingWeekday(wd, from: start, cal: cal) else { continue }
+                while d <= end {
+                    out.append(d)
+                    guard let n = cal.date(byAdding: .day, value: 7 * step, to: d) else { break }
+                    d = n
+                    if out.count > 800 { break outer }     // 요일 7개×52주≈364 < 800
+                }
             }
         case .monthly:
             var monthCursor = start
-            while monthCursor <= end {
-                if let wd = weekday {
-                    if let d = firstWeekdayInMonth(wd, of: monthCursor, cal: cal), d >= start, d <= end {
-                        out.append(d)
-                    }
-                } else {
+            outer: while monthCursor <= end {
+                if weekdays.isEmpty {
                     out.append(monthCursor)
+                } else {
+                    for wd in weekdays {
+                        if let d = firstWeekdayInMonth(wd, of: monthCursor, cal: cal), d >= start, d <= end {
+                            out.append(d)
+                            if out.count > 400 { break outer }
+                        }
+                    }
                 }
                 guard let n = cal.date(byAdding: .month, value: 1, to: monthCursor) else { break }
                 monthCursor = n
-                if out.count > 60 { break }
             }
         }
-        return out
+        return out.sorted()   // 요일별 시퀀스 병합 후 오름차순
     }
 
     // our weekday(1=월..7=일) → Calendar weekday(1=일..7=토)
@@ -97,17 +102,30 @@ enum TemplateEngine {
 // 요일/주기 표시 헬퍼
 enum TemplateFormat {
     static let weekdayNames = ["월", "화", "수", "목", "금", "토", "일"]
+    static let weekdayNamesEn = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
     static func weekdayName(_ our: Int) -> String {
         guard our >= 1, our <= 7 else { return "" }
-        return weekdayNames[our - 1]
+        return L(weekdayNames[our - 1], weekdayNamesEn[our - 1])
+    }
+
+    static func recurrenceLabel(_ r: Recurrence) -> String {
+        switch r {
+        case .none: return L("없음", "Once")
+        case .daily: return L("매일", "Daily")
+        case .weekly: return L("매주", "Weekly")
+        case .biweekly: return L("격주", "Biweekly")
+        case .monthly: return L("매월", "Monthly")
+        }
     }
 
     static func badge(_ t: TaskTemplate) -> String {
-        let rec = Recurrence(rawValue: t.recurrence)?.label ?? ""
-        if let wd = t.weekday, Recurrence(rawValue: t.recurrence) != .daily {
-            return "\(rec) \(weekdayName(wd))"
-        }
-        return rec
+        guard let rec = Recurrence(rawValue: t.recurrence) else { return "" }
+        let recLabel = recurrenceLabel(rec)
+        let days = t.effectiveWeekdays   // 월→일 오름차순
+        guard !days.isEmpty, rec != .daily, rec != .none else { return recLabel }
+        if days.count == 7 { return L("매일", "Every day") }
+        let names = days.map(weekdayName).joined(separator: "·")
+        return "\(recLabel) \(names)"    // 예: "매주 월·수·금"
     }
 }
