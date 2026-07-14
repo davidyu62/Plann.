@@ -1,6 +1,44 @@
 import SwiftUI
 import SwiftData
 
+// 페이지 삽입 공용 로직 — 추가 카탈로그(PagePickerSheet)와 "오늘로 가기" 허브가 공유한다.
+extension Diary {
+    // 페이지를 기간(연·월·주·일) 순서에 맞는 자리에 끼우고 저장한다.
+    // 시간 페이지는 기간 순서에 맞는 자리에 자동으로 들어간다(예: 8월 뒤에 7월을 만들면 7월이 앞으로).
+    @discardableResult
+    func insertPage(kind: PageKind, anchor: Date, in ctx: ModelContext) -> NotePage {
+        let page = NotePage(kind: kind.rawValue, title: kind.isTimePage ? "" : kind.title)
+        page.anchorDate = anchor
+        page.diary = self
+        if kind == .checklist || kind == .tracker {
+            let item = NoteItem(title: "", order: 0)
+            item.page = page
+            ctx.insert(item)
+        }
+        ctx.insert(page)
+        // 기간(연·월·주·일) 순서상 알맞은 위치에 끼우고 전체 order를 다시 매긴다.
+        let newKey = (kind.sortDate(for: anchor), kind.sortTier)
+        let existing = (notes ?? [])
+            .filter { $0.persistentModelID != page.persistentModelID }
+            .sorted { $0.order < $1.order }
+        // 자기보다 뒤 시점의 첫 페이지 앞에 끼운다. 없으면 맨 끝.
+        var insertAt = existing.count
+        for (i, p) in existing.enumerated() {
+            let k = PageKind(rawValue: p.kind) ?? .blank
+            if (k.sortDate(for: p.anchorDate), k.sortTier) > newKey { insertAt = i; break }
+        }
+        var arr = existing
+        arr.insert(page, at: insertAt)
+        for (i, p) in arr.enumerated() { p.order = i }
+        // 먼저 저장해 persistentModelID를 영구 ID로 확정한다.
+        // (저장 전 임시 ID를 selection으로 넘기면, 몇 초 뒤 autosave가 영구 ID로
+        //  재매핑하는 순간 selection이 어떤 페이지와도 매칭되지 않아 인덱스 0=연간 속지로
+        //  자동 이동해 버리는 버그가 생긴다.)
+        try? ctx.save()
+        return page
+    }
+}
+
 // 페이지 추가 카탈로그 — 시간 페이지(연·월·주·일) + 노트 양식(6종).
 // 무료 쿼터(기본 5장 + 하루 1장) 초과 시 리워드 광고로 언락(수익화, RewardAds.swift 참조).
 struct PagePickerSheet: View {
@@ -154,42 +192,10 @@ struct PagePickerSheet: View {
         }
     }
 
-    // 페이지를 다이어리에 끼운다(저장만; 닫기는 호출부에서).
-    // 시간 페이지는 기간 순서에 맞는 자리에 자동으로 끼운다(예: 8월 뒤에 7월을 만들면 7월이 앞으로).
+    // 페이지를 다이어리에 끼운다(저장만; 닫기는 호출부에서). 공용 삽입 로직(Diary.insertPage)에 위임.
     private func addPage(kind: PageKind, anchor: Date) {
-        let page = NotePage(kind: kind.rawValue, title: kind.isTimePage ? "" : kind.title)
-        page.anchorDate = anchor
-        page.diary = diary
-        if kind == .checklist || kind == .tracker {
-            let item = NoteItem(title: "", order: 0)
-            item.page = page
-            ctx.insert(item)
-        }
-        ctx.insert(page)
-        insertInOrder(page, kind: kind, anchor: anchor)
-        // 먼저 저장해 persistentModelID를 영구 ID로 확정한다.
-        // (저장 전 임시 ID를 selection으로 넘기면, 몇 초 뒤 autosave가 영구 ID로
-        //  재매핑하는 순간 selection이 어떤 페이지와도 매칭되지 않아 인덱스 0=연간 속지로
-        //  자동 이동해 버리는 버그가 생긴다.)
-        try? ctx.save()
+        let page = diary.insertPage(kind: kind, anchor: anchor, in: ctx)
         onAdded(page.persistentModelID)   // 새로 만든 페이지로 이동
-    }
-
-    // 기간(연·월·주·일) 순서상 알맞은 위치에 끼우고 전체 order를 다시 매긴다.
-    private func insertInOrder(_ page: NotePage, kind: PageKind, anchor: Date) {
-        let newKey = (kind.sortDate(for: anchor), kind.sortTier)
-        let existing = (diary.notes ?? [])
-            .filter { $0.persistentModelID != page.persistentModelID }
-            .sorted { $0.order < $1.order }
-        // 자기보다 뒤 시점의 첫 페이지 앞에 끼운다. 없으면 맨 끝.
-        var insertAt = existing.count
-        for (i, p) in existing.enumerated() {
-            let k = PageKind(rawValue: p.kind) ?? .blank
-            if (k.sortDate(for: p.anchorDate), k.sortTier) > newKey { insertAt = i; break }
-        }
-        var arr = existing
-        arr.insert(page, at: insertAt)
-        for (i, p) in arr.enumerated() { p.order = i }
     }
 }
 

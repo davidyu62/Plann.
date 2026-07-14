@@ -23,6 +23,7 @@ struct DiaryContainerView: View {
     @State private var showPagePicker = false
     @State private var showOverview = false
     @State private var showJump = false
+    @State private var confirmCreateToday = false
 
     // 다이어리 = 순서 있는 페이지(속지) 목록(바인더).
     private var pages: [NotePage] {
@@ -62,6 +63,12 @@ struct DiaryContainerView: View {
         }
         .sheet(isPresented: $showJump) {
             PageJumpSheet(diary: diary, selectedPageID: $selectedPageID)
+        }
+        .alert(L("오늘 페이지가 없어요", "No page for today"), isPresented: $confirmCreateToday) {
+            Button(L("데일리 추가", "Add daily")) { createTodayDaily() }
+            Button(L("취소", "Cancel"), role: .cancel) { }
+        } message: {
+            Text(L("오늘 데일리 페이지를 추가할까요? (무료)", "Add a daily page for today? (free)"))
         }
         .onAppear {
             Rollover.run(for: diary)
@@ -177,6 +184,7 @@ struct DiaryContainerView: View {
                 }
                 .buttonStyle(.plain)
             } else {
+                todayButton
                 stepButton(-1)
                 currentPill
                 stepButton(1)
@@ -233,6 +241,27 @@ struct DiaryContainerView: View {
         .buttonStyle(.plain)
     }
 
+    // "오늘로 가기" — 오늘이 포함된 페이지(데일리>위클리>먼슬리>연간)로 점프. 없으면 데일리 생성 알럿.
+    private var todayButton: some View {
+        // 현재 페이지가 이미 오늘 페이지면 흐리게(비활성화는 아님).
+        let onToday: Bool = {
+            guard let cur = pages.first(where: { $0.persistentModelID == selectedPageID }),
+                  let today = todayPage(Date()) else { return false }
+            return cur.persistentModelID == today.persistentModelID
+        }()
+        return Button { goToday() } label: {
+            Image(systemName: PageKind.daily.icon)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Paper.secDay)
+                .frame(width: 38, height: 34)
+                .background(Capsule().stroke(Paper.lineStrong, lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .opacity(onToday ? 0.4 : 1)
+        .accessibilityLabel(L("오늘로 가기", "Go to today"))
+    }
+
     private var currentIndex: Int {
         pages.firstIndex { $0.persistentModelID == selectedPageID } ?? 0
     }
@@ -241,6 +270,42 @@ struct DiaryContainerView: View {
         guard !pages.isEmpty else { return }
         let i = min(max(currentIndex + d, 0), pages.count - 1)
         withAnimation(.easeInOut(duration: 0.2)) { selectedPageID = pages[i].persistentModelID }
+    }
+
+    // 오늘이 포함된 페이지를 데일리>위클리>먼슬리>연간 우선순위로 찾는다(없으면 nil).
+    // pages는 order 정렬이므로 first가 가장 앞선 후보다.
+    private func todayPage(_ today: Date) -> NotePage? {
+        for kind in [PageKind.daily, .weekly, .monthly, .yearly] {
+            if let p = pages.first(where: {
+                $0.kind == kind.rawValue && kind.sortDate(for: $0.anchorDate) == kind.sortDate(for: today)
+            }) {
+                return p
+            }
+        }
+        return nil
+    }
+
+    // "오늘" 버튼 탭 — 오늘 페이지가 있으면 이동, 없으면 생성 확인 알럿.
+    private func goToday() {
+        let now = Date()
+        if let page = todayPage(now) {
+            withAnimation(.easeInOut(duration: 0.2)) { selectedPageID = page.persistentModelID }
+        } else {
+            confirmCreateToday = true
+        }
+    }
+
+    // 오늘 데일리 페이지를 만들고 이동. 리워드 게이트를 거치지 않는 무료 예외
+    // (하루 최대 1장, addedTodayCount에 자연 합산돼 그날 무료 슬롯을 소모한다 — DESIGN §14.2).
+    private func createTodayDaily() {
+        let now = Date()
+        // 알럿이 떠 있는 사이 다른 경로로 오늘 페이지가 생겼을 수 있으니 재탐색 가드.
+        if let page = todayPage(now) {
+            withAnimation(.easeInOut(duration: 0.2)) { selectedPageID = page.persistentModelID }
+            return
+        }
+        let page = diary.insertPage(kind: .daily, anchor: now, in: ctx)
+        withAnimation(.easeInOut(duration: 0.2)) { selectedPageID = page.persistentModelID }
     }
 
     private func pageLabel(_ p: NotePage) -> String {
@@ -298,8 +363,7 @@ struct DiaryContainerView: View {
         case .daily:   return PlannCalendar.isSameDay(a, b)
         case .monthly: return PlannCalendar.year(of: a) == PlannCalendar.year(of: b)
                            && PlannCalendar.month(of: a) == PlannCalendar.month(of: b)
-        case .weekly:  return PlannCalendar.year(of: a) == PlannCalendar.year(of: b)
-                           && PlannCalendar.weekOfYear(of: a) == PlannCalendar.weekOfYear(of: b)
+        case .weekly:  return PlannCalendar.startOfWeek(a) == PlannCalendar.startOfWeek(b)
         case .yearly:  return PlannCalendar.year(of: a) == PlannCalendar.year(of: b)
         default:       return false
         }
