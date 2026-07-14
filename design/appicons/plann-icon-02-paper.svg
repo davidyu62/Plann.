@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#F1EADA"/>
+  <text x="520" y="486" text-anchor="middle" dominant-baseline="central"
+    font-family="Georgia,serif" font-weight="700" font-size="600" fill="#284670">P<tspan fill="#A9793E">.</tspan></text>
+  <line x1="300" x2="724" y1="792" y2="792" stroke="#C9A24B" stroke-width="7" stroke-linecap="round"/>
+</svg>

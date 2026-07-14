@@ -1,0 +1,793 @@
+<title>Plann. — 샘플 UI 시안</title>
+<style>
+  :root {
+    /* neutrals — cool paper with a faint indigo bias, not pure grey */
+    --paper: #F5F4F1;
+    --card: #FFFFFF;
+    --card-2: #FBFAF8;
+    --ink: #191B21;
+    --ink-2: #4A4D57;
+    --ink-3: #83868F;
+    --hair: #E7E5E0;
+    --hair-2: #EEECE8;
+    /* accent — planner ink, a refined navy-indigo */
+    --accent: #3A48A0;
+    --accent-press: #2C378A;
+    --accent-tint: #ECEEF9;
+    --accent-tint-2: #E0E3F5;
+    /* semantic */
+    --done: #2E9668;
+    --done-tint: #E4F2EA;
+    --amber: #B9821F;
+    --amber-tint: #F6ECD6;
+    --rose: #C24B54;
+
+    --frame: #23252C;
+    --page-bg: #EEEDEA;
+
+    --r-lg: 22px;
+    --r-md: 14px;
+    --r-sm: 9px;
+    --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #121319;
+      --card: #1C1E25;
+      --card-2: #23262F;
+      --ink: #ECEDF1;
+      --ink-2: #B4B7C0;
+      --ink-3: #7C7F89;
+      --hair: #2C2F38;
+      --hair-2: #262932;
+      --accent: #8B96E8;
+      --accent-press: #A2ABEF;
+      --accent-tint: #232842;
+      --accent-tint-2: #2B3155;
+      --done: #57C08C;
+      --done-tint: #1D2D26;
+      --amber: #D6A84E;
+      --amber-tint: #322A17;
+      --rose: #E0787F;
+      --frame: #05060A;
+      --page-bg: #0B0C11;
+    }
+  }
+  :root[data-theme="light"] {
+    --paper: #F5F4F1; --card: #FFFFFF; --card-2: #FBFAF8; --ink: #191B21; --ink-2: #4A4D57; --ink-3: #83868F;
+    --hair: #E7E5E0; --hair-2: #EEECE8; --accent: #3A48A0; --accent-press: #2C378A; --accent-tint: #ECEEF9; --accent-tint-2: #E0E3F5;
+    --done: #2E9668; --done-tint: #E4F2EA; --amber: #B9821F; --amber-tint: #F6ECD6; --rose: #C24B54; --frame: #23252C; --page-bg: #EEEDEA;
+  }
+  :root[data-theme="dark"] {
+    --paper: #121319; --card: #1C1E25; --card-2: #23262F; --ink: #ECEDF1; --ink-2: #B4B7C0; --ink-3: #7C7F89;
+    --hair: #2C2F38; --hair-2: #262932; --accent: #8B96E8; --accent-press: #A2ABEF; --accent-tint: #232842; --accent-tint-2: #2B3155;
+    --done: #57C08C; --done-tint: #1D2D26; --amber: #D6A84E; --amber-tint: #322A17; --rose: #E0787F; --frame: #05060A; --page-bg: #0B0C11;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: var(--sf);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 56px 24px 96px; }
+
+  /* ---------- page intro ---------- */
+  .eyebrow {
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--accent); font-weight: 650; margin: 0 0 14px;
+  }
+  .logo {
+    font-size: clamp(40px, 7vw, 66px); font-weight: 800; letter-spacing: -.03em;
+    margin: 0; line-height: 1; text-wrap: balance;
+  }
+  .logo .dot { color: var(--accent); }
+  .lede {
+    margin: 20px 0 0; max-width: 60ch; color: var(--ink-2); font-size: 17px;
+  }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px;
+  }
+  .chip {
+    font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+    background: var(--card); border: 1px solid var(--hair);
+    padding: 7px 13px; border-radius: 100px;
+  }
+  .chip b { color: var(--accent); font-weight: 700; }
+
+  .divider { height: 1px; background: var(--hair); border: 0; margin: 48px 0; }
+
+  .sec-label {
+    display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px;
+  }
+  .sec-num {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    font-variant-numeric: tabular-nums; letter-spacing: .04em;
+  }
+  .sec-title { font-size: 22px; font-weight: 750; letter-spacing: -.02em; margin: 0; }
+  .sec-desc { color: var(--ink-2); font-size: 15px; margin: 6px 0 0; max-width: 62ch; }
+
+  /* ---------- device gallery ---------- */
+  .gallery {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 40px 30px; margin-top: 34px; justify-items: center;
+  }
+  .device-block { width: 100%; max-width: 320px; }
+  .device-cap {
+    text-align: center; margin: 18px 4px 0; font-size: 13.5px; color: var(--ink-2);
+  }
+  .device-cap b { display: block; color: var(--ink); font-size: 15px; font-weight: 700; margin-bottom: 3px; letter-spacing: -.01em; }
+
+  .phone {
+    position: relative; width: 100%;
+    background: var(--frame); border-radius: 46px; padding: 11px;
+    box-shadow: 0 2px 3px rgba(0,0,0,.16), 0 22px 44px -18px rgba(24,28,60,.42);
+  }
+  .screen {
+    position: relative; width: 100%; overflow: hidden;
+    background: var(--paper); border-radius: 36px;
+    display: flex; flex-direction: column;
+  }
+  .notch {
+    position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+    width: 34%; height: 22px; background: var(--frame); border-radius: 0 0 14px 14px; z-index: 6;
+  }
+  .statusbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 22px 4px; font-size: 12px; font-weight: 650; color: var(--ink); flex: none;
+  }
+  .statusbar .icons { letter-spacing: 1px; font-size: 11px; }
+
+  .view {
+    display: flex; flex-direction: column;
+    padding: 4px 15px 0;
+  }
+  .navbar { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 2px; flex: none; }
+  .navbar .lft { display: flex; align-items: center; gap: 8px; }
+  .nav-chevron { color: var(--accent); font-size: 17px; font-weight: 600; }
+  .nav-title { font-size: 19px; font-weight: 780; letter-spacing: -.02em; }
+  .nav-sub { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+  .nav-plus {
+    width: 27px; height: 27px; border-radius: 50%; background: var(--accent);
+    color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 500; line-height: 0;
+  }
+  :root[data-theme="dark"] .nav-plus, :root:not([data-theme]) .nav-plus { color: var(--paper); }
+  @media (prefers-color-scheme: dark) { .nav-plus { color: #10121A; } }
+  :root[data-theme="light"] .nav-plus { color: #fff; }
+
+  .scrollarea { padding-top: 8px; }
+
+  /* generic card */
+  .card {
+    background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-md);
+    padding: 12px; margin-bottom: 10px;
+  }
+  .card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+  .card-ttl { font-size: 12.5px; font-weight: 720; letter-spacing: -.01em; display:flex; align-items:center; gap:6px; }
+  .card-ttl .swatch { width: 9px; height: 9px; border-radius: 3px; }
+  .card-meta { font-size: 10.5px; color: var(--ink-3); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  /* task rows */
+  .task { display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; border-top: 1px solid var(--hair-2); }
+  .task:first-child { border-top: 0; }
+  .box {
+    width: 17px; height: 17px; border-radius: 5px; border: 1.6px solid var(--ink-3);
+    flex: none; margin-top: 1px; position: relative; background: transparent;
+  }
+  .box.done { background: var(--done); border-color: var(--done); }
+  .box.done::after {
+    content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(43deg);
+  }
+  @media (prefers-color-scheme: dark) { .box.done::after { border-color: #10121A; } }
+  :root[data-theme="dark"] .box.done::after { border-color: #10121A; }
+  :root[data-theme="light"] .box.done::after { border-color: #fff; }
+  .box.accent { border-color: var(--accent); }
+  .task-txt { font-size: 12.5px; color: var(--ink); line-height: 1.35; flex: 1; }
+  .task-txt.done { color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--ink-3); }
+  .tag {
+    font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; flex: none; margin-top: 1px;
+    letter-spacing: .01em;
+  }
+  .tag.work { background: var(--accent-tint); color: var(--accent); }
+  .tag.life { background: var(--done-tint); color: var(--done); }
+  .tag.study { background: var(--amber-tint); color: var(--amber); }
+
+  /* progress */
+  .prog { height: 6px; border-radius: 100px; background: var(--hair); overflow: hidden; }
+  .prog > i { display: block; height: 100%; border-radius: 100px; background: var(--accent); }
+  .prog.g > i { background: var(--done); }
+
+  /* segmented control */
+  .seg {
+    display: flex; background: var(--hair-2); border-radius: 9px; padding: 2px; margin: 8px 0 4px; flex: none;
+  }
+  .seg > span {
+    flex: 1; text-align: center; font-size: 11px; font-weight: 650; color: var(--ink-2);
+    padding: 5px 0; border-radius: 7px;
+  }
+  .seg > span.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  /* ===== TODAY dashboard ===== */
+  .today-hero {
+    background: var(--accent); color: #fff; border-radius: var(--r-md); padding: 14px; margin-bottom: 11px;
+  }
+  @media (prefers-color-scheme: dark) { .today-hero { color: #0D0F16; } }
+  :root[data-theme="dark"] .today-hero { color: #0D0F16; }
+  :root[data-theme="light"] .today-hero { color: #fff; }
+  .today-hero .d { font-size: 11px; font-weight: 650; opacity: .82; letter-spacing: .02em; }
+  .today-hero .big { font-size: 27px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 10px; }
+  .today-hero .ring-row { display: flex; align-items: center; gap: 12px; }
+  .ring {
+    --p: 62; width: 46px; height: 46px; border-radius: 50%; flex: none;
+    background: conic-gradient(#fff calc(var(--p) * 1%), rgba(255,255,255,.28) 0);
+    display: grid; place-items: center; position: relative;
+  }
+  @media (prefers-color-scheme: dark) { .ring { background: conic-gradient(#0D0F16 calc(var(--p)*1%), rgba(13,15,22,.32) 0);} }
+  :root[data-theme="dark"] .ring { background: conic-gradient(#0D0F16 calc(var(--p)*1%), rgba(13,15,22,.32) 0);}
+  :root[data-theme="light"] .ring { background: conic-gradient(#fff calc(var(--p)*1%), rgba(255,255,255,.28) 0);}
+  .ring::before { content:""; position:absolute; inset:6px; border-radius:50%; background: var(--accent); }
+  .ring span { position: relative; font-size: 12.5px; font-weight: 800; }
+  .today-hero .lbl { font-size: 11.5px; opacity: .9; }
+  .today-hero .lbl b { font-size: 14px; font-weight: 750; display:block; opacity:1; }
+
+  /* ===== YEARLY ===== */
+  .year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .ym {
+    background: var(--card); border: 1px solid var(--hair); border-radius: 10px; padding: 8px 8px 9px;
+  }
+  .ym.cur { border-color: var(--accent); background: var(--accent-tint); }
+  .ym .m { font-size: 11px; font-weight: 750; margin-bottom: 6px; display:flex; justify-content:space-between; align-items:center; }
+  .ym .m em { font-style: normal; font-size: 9px; color: var(--ink-3); font-weight: 650; }
+  .ym .goal { font-size: 9px; color: var(--ink-2); line-height: 1.3; display: flex; gap: 4px; margin-bottom: 3px; }
+  .ym .goal::before { content:""; width:4px; height:4px; border-radius:50%; background: var(--accent); margin-top:5px; flex:none; }
+  .ym .mini-prog { height: 4px; border-radius: 100px; background: var(--hair); margin-top: 6px; overflow:hidden; }
+  .ym .mini-prog > i { display:block; height:100%; background: var(--accent); border-radius:100px; }
+
+  /* ===== MONTHLY ===== */
+  .weekdays { display: grid; grid-template-columns: repeat(7,1fr); flex: none; margin-bottom: 3px; }
+  .weekdays span { text-align: center; font-size: 9.5px; font-weight: 700; color: var(--ink-3); padding: 2px 0; }
+  .weekdays span.sun { color: var(--rose); }
+  .cal { display: grid; grid-template-columns: repeat(7,1fr); grid-auto-rows: 46px; gap: 3px; }
+  .cell {
+    border: 1px solid var(--hair-2); border-radius: 7px; padding: 3px 3px 2px; background: var(--card);
+    display: flex; flex-direction: column; gap: 2px; overflow: hidden;
+  }
+  .cell.out { background: transparent; border-color: transparent; }
+  .cell .dn { font-size: 9.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cell.out .dn { color: var(--ink-3); opacity: .5; }
+  .cell.sun .dn { color: var(--rose); }
+  .cell.today .dn {
+    background: var(--accent); color: #fff; width: 15px; height: 15px; border-radius: 50%;
+    display: grid; place-items: center; margin-bottom:1px;
+  }
+  @media (prefers-color-scheme: dark){ .cell.today .dn { color:#0D0F16; } }
+  :root[data-theme="dark"] .cell.today .dn { color:#0D0F16; }
+  :root[data-theme="light"] .cell.today .dn { color:#fff; }
+  .ev { font-size: 8px; font-weight: 650; line-height: 1.25; padding: 1px 3px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev.a { background: var(--accent-tint); color: var(--accent); }
+  .ev.g { background: var(--done-tint); color: var(--done); }
+  .ev.m { background: var(--amber-tint); color: var(--amber); }
+  .dotline { display: flex; gap: 2px; }
+  .dotline i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); opacity:.5; }
+  .dotline i.g { background: var(--done); }
+
+  .goalstrip {
+    background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-md);
+    padding: 10px 12px; margin-top: 9px; flex: none;
+  }
+  .goalstrip .h { font-size: 11px; font-weight: 750; margin-bottom: 7px; display:flex; justify-content:space-between; }
+  .goalstrip .h em { font-style: normal; color: var(--ink-3); font-weight: 650; font-size: 10px; }
+  .grow { display:flex; align-items:center; gap: 7px; padding: 3px 0; }
+  .grow .gb { width: 15px; height:15px; border-radius: 5px; border: 1.5px solid var(--ink-3); flex:none; position:relative; }
+  .grow .gb.done { background: var(--done); border-color: var(--done); }
+  .grow .gb.done::after { content:""; position:absolute; left:4px; top:1.5px; width:3.5px; height:7px; border:solid #fff; border-width:0 2px 2px 0; transform: rotate(43deg); }
+  :root[data-theme="dark"] .grow .gb.done::after{ border-color:#10121A;}
+  .grow .gt { font-size: 11.5px; flex:1; }
+  .grow .gt.done { color: var(--ink-3); text-decoration: line-through; }
+
+  /* ===== WEEKLY ===== */
+  .wk-goal {
+    background: var(--accent-tint); border: 1px solid var(--accent-tint-2); border-radius: var(--r-md);
+    padding: 10px 12px; margin-bottom: 9px; flex:none;
+  }
+  .wk-goal .h { font-size: 10px; font-weight: 750; color: var(--accent); text-transform: uppercase; letter-spacing:.06em; margin-bottom: 5px; }
+  .wk-goal .g { font-size: 12px; font-weight: 600; color: var(--ink); display:flex; gap:6px; padding: 2px 0; }
+  .wk-goal .g::before { content:"◆"; color: var(--accent); font-size: 8px; margin-top: 3px; }
+  .dayrow {
+    background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-md);
+    padding: 9px 11px; margin-bottom: 7px;
+  }
+  .dayrow.today { border-color: var(--accent); }
+  .dayrow .dh { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .dayrow .dnum {
+    width: 26px; height: 26px; border-radius: 8px; background: var(--hair-2); flex:none;
+    display: grid; place-items: center; line-height: 1;
+  }
+  .dayrow.today .dnum { background: var(--accent); }
+  .dayrow .dnum b { font-size: 12.5px; font-weight: 780; font-variant-numeric: tabular-nums; }
+  .dayrow.today .dnum b { color: #fff; }
+  :root[data-theme="dark"] .dayrow.today .dnum b { color:#0D0F16; }
+  :root[data-theme="light"] .dayrow.today .dnum b { color:#fff; }
+  .dayrow .dnum em { font-size: 7.5px; font-style: normal; color: var(--ink-3); font-weight: 700; display:block; text-align:center; }
+  .dayrow.today .dnum em { color: rgba(255,255,255,.8); }
+  :root[data-theme="dark"] .dayrow.today .dnum em { color: rgba(13,15,22,.7); }
+  .dayrow .dwd { font-size: 12px; font-weight: 720; flex:1; }
+  .dayrow .dcount { font-size: 10px; color: var(--ink-3); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .miniT { display: flex; align-items: center; gap: 7px; padding: 2.5px 0; }
+  .miniT .mb { width: 13px; height:13px; border-radius:4px; border:1.4px solid var(--ink-3); flex:none; position:relative; }
+  .miniT .mb.done { background: var(--done); border-color: var(--done); }
+  .miniT .mb.done::after { content:""; position:absolute; left:3.5px; top:1px; width:3px; height:6px; border:solid #fff; border-width:0 1.7px 1.7px 0; transform: rotate(43deg); }
+  :root[data-theme="dark"] .miniT .mb.done::after{ border-color:#10121A;}
+  .miniT .mt { font-size: 11px; color: var(--ink); flex:1; }
+  .miniT .mt.done { color: var(--ink-3); text-decoration: line-through; }
+  .miniT .mdot { width:5px; height:5px; border-radius:50%; flex:none; }
+  .empty-day { font-size: 10.5px; color: var(--ink-3); padding: 2px 0 2px 20px; }
+
+  /* ===== DAILY ===== */
+  .daily-head { display:flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .daily-head .dd { font-size: 30px; font-weight: 820; letter-spacing: -.03em; }
+  .daily-head .dw { font-size: 12px; color: var(--ink-3); font-weight: 700; }
+  .timeblock { display: flex; gap: 9px; padding: 5px 0; border-top: 1px solid var(--hair-2); }
+  .timeblock:first-child { border-top: 0; }
+  .timeblock .tm { font-size: 10px; color: var(--ink-3); font-weight: 700; width: 34px; flex:none; padding-top:2px; font-variant-numeric: tabular-nums; }
+  .timeblock .tv { flex:1; }
+  .note-lines { margin-top: 4px; }
+  .note-lines .nl { height: 15px; border-bottom: 1px solid var(--hair-2); }
+  .mood-row { display:flex; gap: 6px; margin-top: 2px; }
+  .mood { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--hair); display:grid; place-items:center; font-size: 14px; }
+  .mood.on { border-color: var(--accent); background: var(--accent-tint); }
+
+  /* ===== SETTINGS ===== */
+  .set-group { margin-bottom: 12px; }
+  .set-group > .gl { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 4px 4px 6px; }
+  .set-list { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-md); overflow: hidden; }
+  .set-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--hair-2); }
+  .set-row:first-child { border-top: 0; }
+  .set-row .lbl2 { font-size: 12.5px; font-weight: 600; flex: 1; }
+  .set-row .sub2 { font-size: 10px; color: var(--ink-3); font-weight: 500; }
+  .set-row .val { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+  .set-row .chev { color: var(--ink-3); font-size: 15px; }
+  .swatch-dot { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+  .toggle { width: 38px; height: 22px; border-radius: 100px; background: var(--done); position: relative; flex: none; }
+  .toggle.off { background: var(--hair); }
+  .toggle::after { content:""; position: absolute; top: 2px; left: 18px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  .toggle.off::after { left: 2px; }
+  .seg.mini { margin: 0; width: 92px; flex: none; }
+  .seg.mini > span { font-size: 10.5px; padding: 4px 0; }
+
+  /* ===== ONBOARDING / LOGIN ===== */
+  .onb { flex: 1; display: flex; flex-direction: column; padding: 30px 24px 26px; }
+  .onb .center { flex: 1; display: grid; place-items: center; text-align: center; }
+  .onb .brand { font-size: 44px; font-weight: 820; letter-spacing: -.03em; line-height: 1; }
+  .onb .brand .dot { color: var(--accent); }
+  .onb .tag { font-size: 13.5px; color: var(--ink-2); margin-top: 14px; line-height: 1.55; }
+  .apple-btn {
+    background: var(--ink); color: var(--paper); border-radius: 12px; padding: 12px;
+    font-weight: 650; font-size: 14.5px; display: flex; gap: 8px; justify-content: center; align-items: center;
+  }
+  .onb .fine { font-size: 10.5px; color: var(--ink-3); margin-top: 13px; line-height: 1.5; text-align: center; }
+
+  /* ===== TEMPLATES ===== */
+  .tpl-hint { font-size: 11px; color: var(--ink-2); background: var(--accent-tint); border: 1px solid var(--accent-tint-2); border-radius: 10px; padding: 9px 11px; margin-bottom: 10px; line-height: 1.5; }
+  .tpl-hint b { color: var(--accent); }
+  .tpl-row { display: flex; align-items: center; gap: 9px; padding: 9px 0; border-top: 1px solid var(--hair-2); }
+  .tpl-row:first-child { border-top: 0; }
+  .tpl-row .tt { font-size: 12.5px; font-weight: 620; }
+  .tpl-row .col { flex: 1; }
+  .tpl-row .col small { display: block; font-size: 9.5px; color: var(--ink-3); font-weight: 600; margin-top: 1px; }
+  .badge { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--hair-2); color: var(--ink-2); white-space: nowrap; }
+  .load-chip { font-size: 10.5px; font-weight: 700; color: var(--accent); background: var(--accent-tint); border: 1px solid var(--accent-tint-2); padding: 5px 11px; border-radius: 100px; }
+  .today-btn { font-size: 10.5px; font-weight: 700; color: var(--accent); }
+
+  /* tab bar */
+  .tabbar {
+    display: flex; justify-content: space-around; align-items: center; padding: 7px 6px 9px;
+    border-top: 1px solid var(--hair); background: var(--card); flex: none;
+  }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 8.5px; font-weight: 650; color: var(--ink-3); }
+  .tab.on { color: var(--accent); }
+  .tab .ic { width: 19px; height: 19px; border-radius: 5px; border: 2px solid currentColor; position: relative; }
+  .tab .ic.y::after { content:"年"; }
+  .tab .ic { display:grid; place-items:center; font-size:9px; font-weight:800; border-radius:6px; }
+
+  /* interaction notes */
+  .notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 14px; margin-top: 28px; }
+  .note-card { background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-md); padding: 16px 17px; }
+  .note-card h4 { margin: 0 0 7px; font-size: 14.5px; font-weight: 720; letter-spacing: -.01em; }
+  .note-card p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+  .note-card .k { color: var(--accent); font-weight: 650; }
+
+  .foot { margin-top: 46px; padding-top: 22px; border-top: 1px solid var(--hair); color: var(--ink-3); font-size: 13px; }
+  .foot b { color: var(--ink-2); }
+
+  @media (max-width: 620px) { .wrap { padding: 40px 16px 72px; } }
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">iOS · 로컬 우선 플래너 · 샘플 UI 시안</p>
+  <h1 class="logo">Plann<span class="dot">.</span></h1>
+  <p class="lede">
+    연 · 월 · 주 · 일을 하나의 흐름으로 잇는 계획 앱. 큰 목표를 월간·주간 목표로 쪼개고,
+    매일 실행 여부를 체크하면 위로 자동 집계됩니다. 서버 없이 기기에 저장하고, iCloud로 아이폰·아이패드가 동기화됩니다.
+  </p>
+  <div class="meta-row">
+    <span class="chip"><b>Apple로 로그인</b> · 서버 없음</span>
+    <span class="chip"><b>로컬 저장</b> · SwiftData</span>
+    <span class="chip"><b>iCloud 동기화</b> · CloudKit</span>
+    <span class="chip">SwiftUI · iOS 17+</span>
+    <span class="chip">한국어 · English</span>
+    <span class="chip">White · Black</span>
+  </div>
+
+  <hr class="divider" />
+
+  <div class="sec-label"><span class="sec-num">화면</span><h2 class="sec-title">핵심 화면 8종</h2></div>
+  <p class="sec-desc">Apple 로그인으로 시작해, 하단 탭으로 오늘 · 주 · 월 · 연을 오갑니다. 같은 할 일·목표가 네 화면에 하나로 이어지며, 달력은 무제한으로 이동하고 "오늘" 버튼으로 언제든 복귀합니다. (예시 데이터: 2026년 7월)</p>
+
+  <div class="gallery">
+
+    <!-- 0. LOGIN -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="onb">
+          <div class="center">
+            <div>
+              <div class="brand">Plann<span class="dot">.</span></div>
+              <div class="tag">연 · 월 · 주 · 일을 하나로 잇는<br>나만의 계획 노트</div>
+            </div>
+          </div>
+          <div>
+            <div class="apple-btn"> Apple로 로그인</div>
+            <div class="fine">로그인하면 iCloud로 기기 간 자동 동기화됩니다.<br>데이터는 본인 기기와 iCloud에만 저장돼요.</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>로그인 (첫 화면)</b>Apple로 로그인 · 별도 서버·회원가입 없음</div>
+    </div>
+
+    <!-- 1. TODAY -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="view">
+          <div class="navbar">
+            <div class="lft"><span class="nav-title">오늘</span></div>
+            <div class="nav-plus">+</div>
+          </div>
+          <div class="scrollarea">
+            <div class="today-hero">
+              <div class="d">2026년 7월 6일 · 월요일</div>
+              <div class="big">오늘 할 일 8개</div>
+              <div class="ring-row">
+                <div class="ring" style="--p:62"><span>62%</span></div>
+                <div class="lbl"><b>5 / 8 완료</b>이번 주 목표 3개 진행 중</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-ttl">진행 중</span><span class="card-meta">3 남음</span></div>
+              <div class="task"><span class="box accent"></span><span class="task-txt">기획서 초안 2섹션 작성</span><span class="tag work">업무</span></div>
+              <div class="task"><span class="box"></span><span class="task-txt">저녁 5km 러닝</span><span class="tag life">생활</span></div>
+              <div class="task"><span class="box"></span><span class="task-txt">영어 단어 30개</span><span class="tag study">공부</span></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-ttl">완료</span><span class="card-meta">5</span></div>
+              <div class="task"><span class="box done"></span><span class="task-txt done">스탠드업 미팅</span></div>
+              <div class="task"><span class="box done"></span><span class="task-txt done">병원 예약 확인</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><span class="ic">日</span>오늘</div>
+          <div class="tab"><span class="ic">週</span>주간</div>
+          <div class="tab"><span class="ic">月</span>월간</div>
+          <div class="tab"><span class="ic">年</span>연간</div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>오늘</b>하루 시작 화면 · 완료율 링과 남은 할 일</div>
+    </div>
+
+    <!-- 2. WEEKLY -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="view">
+          <div class="navbar">
+            <div class="lft"><span class="nav-chevron">‹</span><div><div class="nav-title">7월 2주차</div><div class="nav-sub">7.6 – 7.12</div></div><span class="nav-chevron">›</span></div>
+            <div class="nav-plus">+</div>
+          </div>
+          <div class="scrollarea">
+            <div class="wk-goal">
+              <div class="h">이번 주 목표</div>
+              <div class="g">기획서 1차 완성</div>
+              <div class="g">주 4회 운동 습관 만들기</div>
+            </div>
+            <div style="display:flex; gap:6px; margin:-2px 0 9px;">
+              <span class="load-chip">↓ 템플릿 불러오기</span>
+              <span class="load-chip" style="color:var(--ink-2); background:var(--hair-2); border-color:var(--hair);">＋ 할 일 추가</span>
+            </div>
+            <div class="dayrow today">
+              <div class="dh"><span class="dnum"><b>6</b><em>MON</em></span><span class="dwd">월요일</span><span class="dcount">5/8</span></div>
+              <div class="miniT"><span class="mb done"></span><span class="mt done">스탠드업 미팅</span></div>
+              <div class="miniT"><span class="mb"></span><span class="mt">기획서 초안 2섹션</span><span class="mdot" style="background:var(--accent)"></span></div>
+              <div class="miniT"><span class="mb"></span><span class="mt">저녁 5km 러닝</span><span class="mdot" style="background:var(--done)"></span></div>
+            </div>
+            <div class="dayrow">
+              <div class="dh"><span class="dnum"><b>7</b><em>TUE</em></span><span class="dwd">화요일</span><span class="dcount">0/3</span></div>
+              <div class="miniT"><span class="mb"></span><span class="mt">디자인 리뷰 참석</span><span class="mdot" style="background:var(--accent)"></span></div>
+              <div class="miniT"><span class="mb"></span><span class="mt">장보기</span><span class="mdot" style="background:var(--done)"></span></div>
+            </div>
+            <div class="dayrow">
+              <div class="dh"><span class="dnum"><b>8</b><em>WED</em></span><span class="dwd">수요일</span><span class="dcount">0/2</span></div>
+              <div class="miniT"><span class="mb"></span><span class="mt">영어 스터디 19:00</span><span class="mdot" style="background:var(--amber)"></span></div>
+              <div class="empty-day">+ 할 일 추가</div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><span class="ic">日</span>오늘</div>
+          <div class="tab on"><span class="ic">週</span>주간</div>
+          <div class="tab"><span class="ic">月</span>월간</div>
+          <div class="tab"><span class="ic">年</span>연간</div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>위클리 플랜</b>주간 목표 + 일별 계획 목록이 한눈에</div>
+    </div>
+
+    <!-- 3. MONTHLY -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="view">
+          <div class="navbar">
+            <div class="lft"><span class="nav-chevron">‹</span><span class="nav-title">2026년 7월</span><span class="nav-chevron">›</span></div>
+            <div style="display:flex; align-items:center; gap:10px;"><span class="today-btn">오늘</span><div class="nav-plus">+</div></div>
+          </div>
+          <div class="weekdays"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="cal">
+            <div class="cell out"><span class="dn">28</span></div>
+            <div class="cell out"><span class="dn">29</span></div>
+            <div class="cell out"><span class="dn">30</span></div>
+            <div class="cell"><span class="dn">1</span><span class="ev a">킥오프</span></div>
+            <div class="cell"><span class="dn">2</span></div>
+            <div class="cell"><span class="dn">3</span><span class="ev g">치과</span></div>
+            <div class="cell sun"><span class="dn">4</span></div>
+
+            <div class="cell sun"><span class="dn">5</span></div>
+            <div class="cell today"><span class="dn">6</span><span class="ev a">기획서</span><div class="dotline"><i></i><i class="g"></i></div></div>
+            <div class="cell"><span class="dn">7</span><span class="ev a">리뷰</span></div>
+            <div class="cell"><span class="dn">8</span><span class="ev m">스터디</span></div>
+            <div class="cell"><span class="dn">9</span></div>
+            <div class="cell"><span class="dn">10</span><span class="ev g">회식</span></div>
+            <div class="cell sun"><span class="dn">11</span></div>
+
+            <div class="cell sun"><span class="dn">12</span></div>
+            <div class="cell"><span class="dn">13</span></div>
+            <div class="cell"><span class="dn">14</span><span class="ev a">발표</span></div>
+            <div class="cell"><span class="dn">15</span></div>
+            <div class="cell"><span class="dn">16</span></div>
+            <div class="cell"><span class="dn">17</span><span class="ev m">여행</span></div>
+            <div class="cell sun"><span class="dn">18</span></div>
+
+            <div class="cell sun"><span class="dn">19</span></div>
+            <div class="cell"><span class="dn">20</span></div>
+            <div class="cell"><span class="dn">21</span></div>
+            <div class="cell"><span class="dn">22</span><span class="ev g">정기검진</span></div>
+            <div class="cell"><span class="dn">23</span></div>
+            <div class="cell"><span class="dn">24</span></div>
+            <div class="cell sun"><span class="dn">25</span></div>
+
+            <div class="cell sun"><span class="dn">26</span></div>
+            <div class="cell"><span class="dn">27</span></div>
+            <div class="cell"><span class="dn">28</span><span class="ev a">회고</span></div>
+            <div class="cell"><span class="dn">29</span></div>
+            <div class="cell"><span class="dn">30</span></div>
+            <div class="cell"><span class="dn">31</span></div>
+            <div class="cell out"><span class="dn">1</span></div>
+          </div>
+          <div class="goalstrip">
+            <div class="h">7월 목표 <em>2/4</em></div>
+            <div class="grow"><span class="gb done"></span><span class="gt done">신규 프로젝트 킥오프</span></div>
+            <div class="grow"><span class="gb"></span><span class="gt">체중 2kg 감량</span></div>
+            <div class="grow"><span class="gb"></span><span class="gt">책 2권 완독</span></div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><span class="ic">日</span>오늘</div>
+          <div class="tab"><span class="ic">週</span>주간</div>
+          <div class="tab on"><span class="ic">月</span>월간</div>
+          <div class="tab"><span class="ic">年</span>연간</div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>먼슬리 플랜</b>월 달력 + 하단 월간 목표 체크</div>
+    </div>
+
+    <!-- 4. YEARLY -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="view">
+          <div class="navbar">
+            <div class="lft"><span class="nav-chevron">‹</span><span class="nav-title">2026</span><span class="nav-chevron">›</span></div>
+            <div class="nav-plus">+</div>
+          </div>
+          <div class="scrollarea">
+            <div class="year-grid">
+              <div class="ym"><div class="m">1월 <em>3/3</em></div><div class="goal">이직 준비</div><div class="mini-prog"><i style="width:100%"></i></div></div>
+              <div class="ym"><div class="m">2월 <em>2/3</em></div><div class="goal">포트폴리오</div><div class="mini-prog"><i style="width:66%"></i></div></div>
+              <div class="ym"><div class="m">3월 <em>3/4</em></div><div class="goal">입사</div><div class="mini-prog"><i style="width:75%"></i></div></div>
+              <div class="ym"><div class="m">4월 <em>2/4</em></div><div class="goal">업무 적응</div><div class="mini-prog"><i style="width:50%"></i></div></div>
+              <div class="ym"><div class="m">5월 <em>4/4</em></div><div class="goal">건강검진</div><div class="mini-prog"><i style="width:100%"></i></div></div>
+              <div class="ym"><div class="m">6월 <em>1/3</em></div><div class="goal">여름 준비</div><div class="mini-prog"><i style="width:33%"></i></div></div>
+              <div class="ym cur"><div class="m">7월 <em>2/4</em></div><div class="goal">프로젝트 킥오프</div><div class="goal">2kg 감량</div><div class="mini-prog"><i style="width:50%"></i></div></div>
+              <div class="ym"><div class="m">8월 <em>0/3</em></div><div class="goal">여름 휴가</div><div class="mini-prog"><i style="width:0%"></i></div></div>
+              <div class="ym"><div class="m">9월 <em>0/3</em></div><div class="goal">자격증 시험</div><div class="mini-prog"><i style="width:0%"></i></div></div>
+              <div class="ym"><div class="m">10월 <em>0/2</em></div><div class="goal">마라톤</div><div class="mini-prog"><i style="width:0%"></i></div></div>
+              <div class="ym"><div class="m">11월 <em>0/3</em></div><div class="goal">연말 정산</div><div class="mini-prog"><i style="width:0%"></i></div></div>
+              <div class="ym"><div class="m">12월 <em>0/4</em></div><div class="goal">회고 · 내년 계획</div><div class="mini-prog"><i style="width:0%"></i></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><span class="ic">日</span>오늘</div>
+          <div class="tab"><span class="ic">週</span>주간</div>
+          <div class="tab"><span class="ic">月</span>월간</div>
+          <div class="tab on"><span class="ic">年</span>연간</div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>연간 플랜</b>12개월 목표를 한 화면에 · 달성률 게이지</div>
+    </div>
+
+    <!-- 5. DAILY -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="view">
+          <div class="navbar">
+            <div class="lft"><span class="nav-chevron">‹</span><div><div class="nav-title">데일리 노트</div><div class="nav-sub">2026.07.06 월</div></div><span class="nav-chevron">›</span></div>
+            <div class="nav-plus">+</div>
+          </div>
+          <div class="seg"><span class="on">할 일</span><span>타임라인</span><span>메모</span></div>
+          <div class="scrollarea">
+            <div class="card">
+              <div class="card-hd"><span class="card-ttl"><span class="swatch" style="background:var(--accent)"></span>업무</span><span class="card-meta">2/3</span></div>
+              <div class="task"><span class="box done"></span><span class="task-txt done">스탠드업 미팅</span></div>
+              <div class="task"><span class="box accent"></span><span class="task-txt">기획서 초안 2섹션 작성</span></div>
+              <div class="task"><span class="box done"></span><span class="task-txt done">이메일 회신</span></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-ttl"><span class="swatch" style="background:var(--done)"></span>생활 · 공부</span><span class="card-meta">1/3</span></div>
+              <div class="task"><span class="box done"></span><span class="task-txt done">병원 예약 확인</span></div>
+              <div class="task"><span class="box"></span><span class="task-txt">저녁 5km 러닝</span></div>
+              <div class="task"><span class="box"></span><span class="task-txt">영어 단어 30개</span></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-ttl">메모</span></div>
+              <div class="note-lines"><div class="nl"></div><div class="nl"></div><div class="nl"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab on"><span class="ic">日</span>오늘</div>
+          <div class="tab"><span class="ic">週</span>주간</div>
+          <div class="tab"><span class="ic">月</span>월간</div>
+          <div class="tab"><span class="ic">年</span>연간</div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>데일리 노트</b>카테고리별 할 일 · 컨디션 · 자유 메모</div>
+    </div>
+
+    <!-- 6. TEMPLATES -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="view">
+          <div class="navbar">
+            <div class="lft"><span class="nav-title">할 일 템플릿</span></div>
+            <div class="nav-plus">+</div>
+          </div>
+          <div class="scrollarea">
+            <div class="tpl-hint">자주 하는 할 일을 <b>요일·주기</b>와 함께 미리 저장해 두면, 주간 계획에서 <b>불러오기</b>로 한 번에 넣을 수 있어요.</div>
+            <div class="card">
+              <div class="tpl-row"><span class="swatch-dot" style="background:var(--done)"></span><div class="col"><div class="tt">아침 러닝 5km</div><small>생활</small></div><span class="badge">매주 월·수·금</span></div>
+              <div class="tpl-row"><span class="swatch-dot" style="background:var(--amber)"></span><div class="col"><div class="tt">영어 단어 30개</div><small>공부</small></div><span class="badge">매일</span></div>
+              <div class="tpl-row"><span class="swatch-dot" style="background:var(--accent)"></span><div class="col"><div class="tt">주간 회고 작성</div><small>업무</small></div><span class="badge">매주 금</span></div>
+              <div class="tpl-row"><span class="swatch-dot" style="background:var(--done)"></span><div class="col"><div class="tt">장보기</div><small>생활</small></div><span class="badge">격주 토</span></div>
+              <div class="tpl-row"><span class="swatch-dot" style="background:var(--done)"></span><div class="col"><div class="tt">물 2L 마시기</div><small>생활</small></div><span class="badge">매일</span></div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <span class="today-btn">＋ 새 템플릿 만들기</span>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><span class="ic">日</span>오늘</div>
+          <div class="tab"><span class="ic">週</span>주간</div>
+          <div class="tab"><span class="ic">月</span>월간</div>
+          <div class="tab"><span class="ic">年</span>연간</div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>할 일 템플릿</b>요일·주기를 미리 지정 → 주간 계획에서 불러오기</div>
+    </div>
+
+    <!-- 7. SETTINGS -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="view">
+          <div class="navbar">
+            <div class="lft"><span class="nav-title">설정</span></div>
+          </div>
+          <div class="scrollarea">
+            <div class="set-group">
+              <div class="gl">일반</div>
+              <div class="set-list">
+                <div class="set-row"><span class="lbl2">언어</span><div class="seg mini"><span class="on">한국어</span><span>Eng</span></div></div>
+                <div class="set-row"><span class="lbl2">테마</span><div class="seg mini"><span class="on">White</span><span>Black</span></div></div>
+              </div>
+            </div>
+            <div class="set-group">
+              <div class="gl">계획</div>
+              <div class="set-list">
+                <div class="set-row"><div><div class="lbl2">주 시작 요일</div><div class="sub2">월간·주간에 공통 적용</div></div><div class="seg mini"><span>일</span><span class="on">월</span></div></div>
+                <div class="set-row"><div><div class="lbl2">지난 미완 할 일 자동 이월</div><div class="sub2">체크 안 한 일을 오늘로 이동</div></div><div class="toggle off"></div></div>
+                <div class="set-row"><span class="lbl2">할 일 템플릿 관리</span><span class="chev">›</span></div>
+              </div>
+            </div>
+            <div class="set-group">
+              <div class="gl">카테고리</div>
+              <div class="set-list">
+                <div class="set-row"><span class="swatch-dot" style="background:var(--accent)"></span><span class="lbl2">업무</span><span class="chev">›</span></div>
+                <div class="set-row"><span class="swatch-dot" style="background:var(--done)"></span><span class="lbl2">생활</span><span class="chev">›</span></div>
+                <div class="set-row"><span class="swatch-dot" style="background:var(--amber)"></span><span class="lbl2">공부</span><span class="chev">›</span></div>
+                <div class="set-row"><span class="val" style="color:var(--accent)">+ 카테고리 추가</span></div>
+              </div>
+            </div>
+            <div class="set-group">
+              <div class="gl">저장 · 동기화</div>
+              <div class="set-list">
+                <div class="set-row"><div><div class="lbl2">iCloud 동기화</div><div class="sub2">ygygood@gmail.com</div></div><div class="toggle"></div></div>
+                <div class="set-row"><span class="lbl2">데이터 내보내기 (JSON)</span><span class="chev">›</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><span class="ic">日</span>오늘</div>
+          <div class="tab"><span class="ic">週</span>주간</div>
+          <div class="tab"><span class="ic">月</span>월간</div>
+          <div class="tab"><span class="ic">年</span>연간</div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>설정</b>주 시작 요일 · 미완 이월 · 카테고리 · 동기화</div>
+    </div>
+
+  </div>
+
+  <hr class="divider" />
+
+  <div class="sec-label"><span class="sec-num">동작</span><h2 class="sec-title">핵심 인터랙션 & 설계 원칙</h2></div>
+  <div class="notes-grid">
+    <div class="note-card"><h4>위→아래로 쪼갠다</h4><p><span class="k">연간 목표</span>를 열면 그 아래 <span class="k">월간 목표</span>를, 월간에서 <span class="k">주간 목표</span>를, 주간에서 <span class="k">일별 할 일</span>을 연결해 만듭니다. 하나의 목표가 어디에서 왔는지 늘 추적됩니다.</p></div>
+    <div class="note-card"><h4>아래→위로 집계된다</h4><p>일별 체크를 하면 주간·월간·연간 <span class="k">달성률</span>이 자동으로 올라갑니다. 매일 체크박스만 누르면 상위 계획의 진척이 저절로 보입니다.</p></div>
+    <div class="note-card"><h4>탭 한 번으로 완료</h4><p>어느 화면에서든 체크박스를 탭하면 즉시 완료 처리되고, 길게 누르면 편집·이동·삭제. 계획 추가는 우상단 <span class="k">+</span> 하나로 통일.</p></div>
+    <div class="note-card"><h4>Apple 로그인 · 서버 없음</h4><p>첫 화면의 <span class="k">Apple로 로그인</span> 하나로 시작합니다. 데이터는 기기의 <span class="k">SwiftData</span>에 저장돼 오프라인에서 완전히 동작하고, <span class="k">CloudKit</span>으로 같은 Apple ID의 아이폰·아이패드가 자동 동기화됩니다. 별도 서버·회원가입은 없습니다.</p></div>
+    <div class="note-card"><h4>네 화면, 하나의 데이터</h4><p>오늘·주간·월간·연간은 <span class="k">같은 할 일과 목표</span>를 다른 배율로 본 것입니다. 한 곳에서 체크하면 네 화면 모두에 즉시 반영됩니다.</p></div>
+    <div class="note-card"><h4>템플릿으로 재사용</h4><p>반복되는 할 일을 <span class="k">요일·주기</span>와 함께 템플릿으로 저장해 두고, 주간 계획에서 <span class="k">불러오기</span> 한 번으로 그 주에 채워 넣습니다. 매주 똑같이 입력할 필요가 없습니다.</p></div>
+    <div class="note-card"><h4>무제한 달력</h4><p>과거·미래 어느 연도로든 이동할 수 있고(용량 증가 없음), 상단 <span class="k">"오늘"</span> 버튼으로 언제든 현재로 돌아옵니다.</p></div>
+    <div class="note-card"><h4>한국어 · 영어 / White · Black</h4><p>설정에서 <span class="k">언어(한/영)</span>와 <span class="k">테마(White/Black)</span>를 바꿀 수 있습니다.</p></div>
+    <div class="note-card"><h4>주간이 중심</h4><p>참고 이미지처럼 <span class="k">주간 화면에서 일별</span>이 펼쳐지고, 각 날짜 아래 그날 계획한 일 목록이 바로 보입니다. 가장 자주 쓰는 화면으로 설계했습니다.</p></div>
+    <div class="note-card"><h4>카테고리 & 색</h4><p>업무·생활·공부 등 <span class="k">카테고리</span>별로 색을 부여해 달력·주간·일별 어디서든 같은 색으로 인지됩니다. 색과 카테고리는 사용자가 편집할 수 있습니다.</p></div>
+  </div>
+
+  <div class="foot">
+    <b>다음 단계</b> — 이 시안에서 색상 · 화면 구성 · 용어 · 기능을 자유롭게 수정 요청해 주세요.
+    확정되면 같은 방향으로 <b>CLAUDE.md</b>와 <b>설계문서(DESIGN.md)</b>에 반영하고, 승인 후 실제 개발을 시작합니다.
+  </div>
+
+</div>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#F1EADA"/>
+  <g>
+    <rect x="612" y="264" width="150" height="108" rx="16" fill="#2A4670"/>
+    <rect x="612" y="392" width="150" height="108" rx="16" fill="#35553E"/>
+    <rect x="612" y="520" width="150" height="108" rx="16" fill="#B0863A"/>
+    <rect x="612" y="648" width="150" height="108" rx="16" fill="#7A343E"/>
+  </g>
+  <rect x="238" y="214" width="452" height="596" rx="30" fill="#FCF8EE" stroke="#D8CBAE" stroke-width="3"/>
+  <text x="464" y="470" text-anchor="middle" dominant-baseline="central"
+    font-family="Georgia,serif" font-weight="700" font-size="300" fill="#2A4670">P<tspan fill="#A9793E">.</tspan></text>
+  <g stroke="#D8CBAE" stroke-width="10" stroke-linecap="round">
+    <line x1="316" x2="612" y1="628" y2="628"/>
+    <line x1="316" x2="612" y1="688" y2="688"/>
+    <line x1="316" x2="560" y1="748" y2="748"/>
+  </g>
+</svg>

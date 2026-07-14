@@ -1,0 +1,467 @@
+<title>Plann. — 다이어리 스타일 시안</title>
+<style>
+  :root {
+    /* paper */
+    --paper: #F4EFE3;
+    --paper-2: #EFE8D8;
+    --line: #DCD3BE;
+    --line-strong: #C9BFA6;
+    --red-margin: #CF938C;
+    --ink: #322F29;
+    --ink-2: #6A6357;
+    --ink-3: #9C9585;
+    /* metal spiral */
+    --metal-1: #E3E1DC;
+    --metal-2: #9A968E;
+    /* current cover */
+    --cover-a: #2A4670;
+    --cover-b: #1C3155;
+    /* section tab colors */
+    --sec-year: #A97D4C;
+    --sec-month: #2A4670;
+    --sec-week: #35553E;
+    --sec-day: #7A343E;
+    --sec-note: #4A463E;
+    /* page bg behind book */
+    --stage: #E7E2D6;
+
+    --serif: "Iowan Old Style", "Apple SD Gothic Neo", Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #2A251E; --paper-2: #241F19; --line: #3A342A; --line-strong: #494130;
+      --red-margin: #8C5850; --ink: #ECE3D2; --ink-2: #B7AD99; --ink-3: #857C6B;
+      --metal-1: #B9B6AF; --metal-2: #6E6A62; --stage: #16130F;
+    }
+  }
+  :root[data-theme="light"] {
+    --paper: #F4EFE3; --paper-2: #EFE8D8; --line: #DCD3BE; --line-strong: #C9BFA6; --red-margin: #CF938C;
+    --ink: #322F29; --ink-2: #6A6357; --ink-3: #9C9585; --metal-1: #E3E1DC; --metal-2: #9A968E; --stage: #E7E2D6;
+  }
+  :root[data-theme="dark"] {
+    --paper: #2A251E; --paper-2: #241F19; --line: #3A342A; --line-strong: #494130; --red-margin: #8C5850;
+    --ink: #ECE3D2; --ink-2: #B7AD99; --ink-3: #857C6B; --metal-1: #B9B6AF; --metal-2: #6E6A62; --stage: #16130F;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--stage); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 56px 24px 96px; }
+
+  .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--sec-year); font-weight: 700; margin: 0 0 14px; }
+  .logo { font-family: var(--serif); font-size: clamp(40px, 7vw, 64px); font-weight: 700; letter-spacing: -.01em; margin: 0; line-height: 1; }
+  .logo .dot { color: var(--sec-month); }
+  .lede { margin: 20px 0 0; max-width: 60ch; color: var(--ink-2); font-size: 17px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .chip { font-size: 12.5px; font-weight: 600; color: var(--ink-2); background: var(--paper); border: 1px solid var(--line); padding: 7px 13px; border-radius: 100px; }
+  .chip b { color: var(--sec-month); font-weight: 700; }
+  .callout { margin-top: 22px; padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--sec-year); border-radius: 10px; font-size: 14px; color: var(--ink-2); max-width: 72ch; }
+  .callout b { color: var(--ink); }
+
+  .divider { height: 1px; background: var(--line); border: 0; margin: 46px 0; }
+  .sec-label { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; }
+  .sec-num { font-size: 12px; font-weight: 700; color: var(--sec-year); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+  .sec-title { font-family: var(--serif); font-size: 24px; font-weight: 700; margin: 0; }
+  .sec-desc { color: var(--ink-2); font-size: 15px; margin: 6px 0 0; max-width: 64ch; }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(292px, 1fr)); gap: 44px 30px; margin-top: 34px; justify-items: center; }
+  .device-block { width: 100%; max-width: 322px; }
+  .device-cap { text-align: center; margin: 18px 4px 0; font-size: 13.5px; color: var(--ink-2); }
+  .device-cap b { display: block; color: var(--ink); font-size: 15px; font-weight: 700; margin-bottom: 3px; font-family: var(--serif); }
+
+  /* phone frame */
+  .phone { position: relative; width: 100%; background: #202227; border-radius: 46px; padding: 11px;
+    box-shadow: 0 2px 3px rgba(0,0,0,.18), 0 24px 46px -18px rgba(30,24,10,.5); }
+  .screen { position: relative; width: 100%; overflow: hidden; border-radius: 36px; background: var(--paper-2);
+    display: flex; flex-direction: column; }
+  .notch { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 34%; height: 22px; background: #202227; border-radius: 0 0 14px 14px; z-index: 20; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; padding: 13px 22px 5px; font-size: 12px; font-weight: 650; color: var(--ink); flex: none; background: var(--paper-2); z-index: 6; }
+  .statusbar .icons { letter-spacing: 1px; font-size: 11px; }
+
+  /* ============ BOOKSHELF ============ */
+  .shelf { flex: 1; padding: 16px 16px 0; overflow: hidden; }
+  .shelf-hd { font-family: var(--serif); font-size: 21px; font-weight: 700; }
+  .shelf-sub { font-size: 11px; color: var(--ink-2); margin: 2px 0 15px; }
+  .books { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+  .mini-book { aspect-ratio: 3 / 4; border-radius: 4px 9px 9px 4px; position: relative; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.92); overflow: hidden; box-shadow: inset -7px 0 15px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.14), 0 5px 9px rgba(0,0,0,.24); }
+  .mini-book .sp { position: absolute; left: 0; top: 0; bottom: 0; width: 9px; background: linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,0)); }
+  .mini-book .st { position: absolute; inset: 8px; border: 1px dashed rgba(255,255,255,.3); border-radius: 4px; }
+  .mini-book .tt { font-family: var(--serif); text-align: center; padding: 0 8px; z-index: 1; }
+  .mini-book .tt b { display: block; font-size: 13.5px; font-weight: 700; }
+  .mini-book .tt small { font-size: 8.5px; letter-spacing: .22em; opacity: .72; text-transform: uppercase; }
+  .add-book { aspect-ratio: 3 / 4; border: 2px dashed var(--line-strong); border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; color: var(--ink-3); font-size: 11.5px; font-weight: 700; }
+  .add-book .plus { font-size: 26px; line-height: 1; }
+
+  /* ============ COVER ============ */
+  .coverwrap { flex: 1; display: flex; flex-direction: column; padding: 14px 12px 0; }
+  .book { flex: 1; position: relative; border-radius: 5px 13px 13px 5px; overflow: hidden;
+    background: linear-gradient(135deg, var(--cover-a), var(--cover-b));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset -10px 0 26px rgba(0,0,0,.28), 0 8px 18px rgba(0,0,0,.3);
+    display: flex; align-items: center; justify-content: center; }
+  .book .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 15px; background: linear-gradient(90deg, rgba(0,0,0,.4), rgba(0,0,0,0)); }
+  .book .pedge { position: absolute; right: 0; top: 9px; bottom: 9px; width: 7px; border-radius: 0 4px 4px 0;
+    background: repeating-linear-gradient(180deg, #efe7d6 0, #efe7d6 1.5px, #c8bfa8 1.5px, #c8bfa8 3px); box-shadow: inset -1px 0 2px rgba(0,0,0,.25); }
+  .book .band { position: absolute; top: -6px; bottom: -6px; right: 34px; width: 15px; background: linear-gradient(90deg, rgba(0,0,0,.32), rgba(0,0,0,.14)); box-shadow: 0 0 6px rgba(0,0,0,.25); }
+  .book .stitch { position: absolute; inset: 12px; border: 1.4px dashed rgba(255,255,255,.32); border-radius: 6px; pointer-events: none; }
+  .book .emboss { text-align: center; color: rgba(255,255,255,.92); z-index: 2; padding: 0 14px; }
+  .book .emboss .yr { font-family: var(--serif); font-size: 44px; font-weight: 700; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(0,0,0,.4), 0 -1px 0 rgba(255,255,255,.12); }
+  .book .emboss .nm { font-family: var(--serif); font-size: 19px; letter-spacing: .28em; margin-top: 6px; text-transform: uppercase; opacity: .92; }
+  .book .emboss .sub { font-size: 10px; letter-spacing: .3em; margin-top: 16px; opacity: .6; text-transform: uppercase; }
+  .book .foil { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 10px; letter-spacing: .24em; color: rgba(255,255,255,.55); }
+
+  .cover-tools { flex: none; padding: 14px 6px 4px; }
+  .cover-tools .lbl { font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: .04em; margin-bottom: 9px; text-align: center; text-transform: uppercase; }
+  .swatches { display: flex; justify-content: center; gap: 9px; margin-bottom: 14px; flex-wrap: wrap; }
+  .sw { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 1px 2px rgba(255,255,255,.25), inset 0 -2px 3px rgba(0,0,0,.3); border: 2px solid transparent; }
+  .sw.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--paper-2), 0 0 0 3px var(--ink); }
+  .open-btn { margin: 0 4px 4px; background: var(--sec-month); color: #fff; text-align: center; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 14px; font-family: var(--serif); letter-spacing: .02em; }
+
+  /* ============ PAPER PAGE (shared) ============ */
+  .paper { flex: 1; position: relative; background: var(--paper); display: flex; flex-direction: column; overflow: hidden; }
+  .spiral { display: flex; justify-content: space-between; padding: 5px 26px 0 18px; flex: none; position: relative; z-index: 4; }
+  .spiral i { width: 9px; height: 15px; border-radius: 5px; background: linear-gradient(180deg, var(--metal-1), var(--metal-2)); box-shadow: inset 0 -2px 2px rgba(0,0,0,.32), 0 1px 1px rgba(0,0,0,.22); }
+  .pagebody { flex: 1; padding: 6px 30px 12px 16px; position: relative; overflow: hidden; }
+  .pagebody::after { content: ""; position: absolute; right: 0; bottom: 0; border-style: solid; border-width: 0 0 22px 22px; border-color: transparent transparent var(--paper-2) var(--line-strong); }
+
+  /* side index tabs */
+  .tabs-side { position: absolute; right: 0; top: 58px; display: flex; flex-direction: column; gap: 5px; z-index: 8; }
+  .tabs-side .t { width: 21px; padding: 9px 0; border-radius: 7px 0 0 7px; color: #fff; font-size: 9px; font-weight: 700;
+    writing-mode: vertical-rl; text-align: center; letter-spacing: .08em; box-shadow: -1px 1px 2px rgba(0,0,0,.2); opacity: .55; }
+  .tabs-side .t.on { opacity: 1; width: 25px; }
+  .tabs-side .t.y { background: var(--sec-year); }
+  .tabs-side .t.m { background: var(--sec-month); }
+  .tabs-side .t.w { background: var(--sec-week); }
+  .tabs-side .t.d { background: var(--sec-day); }
+  .tabs-side .t.n { background: var(--sec-note); }
+
+  .page-hd { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 5px; margin-bottom: 8px; }
+  .page-hd .h { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+  .page-hd .h em { font-style: normal; font-size: 11px; color: var(--ink-2); font-weight: 600; margin-left: 4px; letter-spacing: .1em; text-transform: uppercase; }
+  .page-hd .nav { font-size: 12px; color: var(--ink-2); letter-spacing: .1em; }
+
+  /* monthly grid on paper */
+  .m-goal { font-size: 10.5px; color: var(--ink-2); margin-bottom: 7px; display: flex; gap: 5px; align-items: baseline; }
+  .m-goal b { font-family: var(--serif); color: var(--ink); font-size: 11px; }
+  .mweek { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .mweek span { text-align: center; font-size: 9px; font-weight: 700; color: var(--ink-2); padding: 2px 0; letter-spacing: .04em; }
+  .mweek span.s { color: var(--red-margin); }
+  .mgrid { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 41px; border-top: 1px solid var(--line-strong); border-left: 1px solid var(--line-strong); }
+  .mcell { border-right: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); padding: 2px 3px; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+  .mcell .dn { font-size: 9px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .mcell.out .dn { color: var(--ink-3); opacity: .5; }
+  .mcell.s .dn { color: var(--red-margin); }
+  .mcell.today .dn { background: var(--sec-month); color: #fff; border-radius: 3px; padding: 0 3px; align-self: flex-start; }
+  .mcell .mk { font-size: 7.5px; line-height: 1.2; color: var(--ink-2); border-left: 2px solid var(--sec-week); padding-left: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mcell .mk.a { border-color: var(--sec-month); }
+  .mcell .mk.r { border-color: var(--sec-day); }
+
+  /* weekly on paper */
+  .w-goal { border: 1px dashed var(--line-strong); border-radius: 8px; padding: 7px 9px; margin-bottom: 9px; }
+  .w-goal .h { font-family: var(--serif); font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+  .w-goal .g { font-size: 11px; color: var(--ink-2); display: flex; gap: 5px; }
+  .w-goal .g::before { content: "◇"; color: var(--sec-week); font-size: 8px; }
+  .wload { display: flex; gap: 6px; margin: 8px 0; }
+  .wload span { font-size: 10px; font-weight: 700; color: var(--sec-month); border: 1px solid var(--line-strong); border-radius: 100px; padding: 4px 10px; }
+  .wday { border-bottom: 1px solid var(--line); padding: 5px 0; }
+  .wday:last-child { border-bottom: 0; }
+  .wday .dh { display: flex; align-items: baseline; gap: 7px; margin-bottom: 3px; }
+  .wday .dh .d { font-family: var(--serif); font-size: 13px; font-weight: 700; }
+  .wday.today .dh .d { color: var(--sec-day); }
+  .wday .dh .wd { font-size: 9px; color: var(--ink-3); font-weight: 700; letter-spacing: .06em; }
+  .wday .dh .cnt { margin-left: auto; font-size: 9px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .wtask { display: flex; align-items: center; gap: 6px; padding: 1.5px 0; }
+  .wtask .cb { width: 12px; height: 12px; border: 1.4px solid var(--ink-2); border-radius: 3px; flex: none; position: relative; }
+  .wtask .cb.done { background: var(--sec-week); border-color: var(--sec-week); }
+  .wtask .cb.done::after { content: ""; position: absolute; left: 3px; top: 1px; width: 3px; height: 6px; border: solid var(--paper); border-width: 0 1.6px 1.6px 0; transform: rotate(43deg); }
+  .wtask .tx { font-size: 11px; color: var(--ink); }
+  .wtask .tx.done { color: var(--ink-3); text-decoration: line-through; }
+  .wtask .dot { width: 5px; height: 5px; border-radius: 50%; margin-left: auto; flex: none; }
+  .wempty { font-size: 10px; color: var(--ink-3); padding-left: 18px; }
+
+  /* daily on paper */
+  .d-date { font-family: var(--serif); display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .d-date .num { font-size: 30px; font-weight: 700; }
+  .d-date .wd { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+  .d-sect { font-family: var(--serif); font-size: 11px; font-weight: 700; color: var(--ink); border-bottom: 1px solid var(--line-strong); padding-bottom: 3px; margin: 8px 0 5px; display: flex; align-items: center; gap: 6px; }
+  .d-sect .sq { width: 8px; height: 8px; border-radius: 2px; }
+  .dtask { display: flex; align-items: center; gap: 7px; padding: 3px 0; }
+  .dtask .cb { width: 15px; height: 15px; border: 1.5px solid var(--ink-2); border-radius: 3px; flex: none; position: relative; }
+  .dtask .cb.done { background: var(--sec-day); border-color: var(--sec-day); }
+  .dtask .cb.done::after { content: ""; position: absolute; left: 4px; top: 1.5px; width: 3.5px; height: 7px; border: solid var(--paper); border-width: 0 1.7px 1.7px 0; transform: rotate(43deg); }
+  .dtask .tx { font-size: 12px; }
+  .dtask .tx.done { color: var(--ink-3); text-decoration: line-through; }
+  .memo-lines { margin-top: 3px; }
+  .memo-lines .ln { height: 17px; border-bottom: 1px solid var(--line); }
+  .memo-hand { font-family: var(--serif); font-style: italic; font-size: 11.5px; color: var(--ink-2); position: relative; top: 12px; }
+
+  /* ============ INSERT PICKER ============ */
+  .picker { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .picker-hd { padding: 10px 16px 6px; flex: none; }
+  .picker-hd .h { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+  .picker-hd .s { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+  .pgrid { padding: 6px 14px 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px 12px; overflow: hidden; }
+  .ins { }
+  .ins .thumb { aspect-ratio: 4 / 3; background: var(--paper); border: 1px solid var(--line-strong); border-radius: 7px; position: relative; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.08); padding: 5px; }
+  .ins.on .thumb { border-color: var(--sec-month); box-shadow: 0 0 0 2px var(--sec-month); }
+  .ins .cap { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .ins .cap b { font-size: 11px; font-weight: 700; }
+  .ins .chk { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-strong); flex: none; position: relative; }
+  .ins.on .chk { background: var(--sec-month); border-color: var(--sec-month); }
+  .ins.on .chk::after { content: ""; position: absolute; left: 5px; top: 2.5px; width: 3.5px; height: 7px; border: solid #fff; border-width: 0 1.6px 1.6px 0; transform: rotate(43deg); }
+  /* 수익화: 무료 쿼터 초과 확장 속지 = 리워드 광고로 언락(▶ 배지) — §14 */
+  .ins:not(.on) .thumb::after { content: "▶"; position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(74,70,62,.85); color: #fff; font-size: 8px; line-height: 16px; text-align: center; }
+  /* thumb mini layouts */
+  .t-lines i { display: block; height: 2px; background: var(--line-strong); margin: 3px 0; border-radius: 2px; }
+  .t-lines i:nth-child(3) { width: 70%; }
+  .t-grid7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; height: 100%; }
+  .t-grid7 span { background: var(--line); border-radius: 1px; }
+  .t-grid12 { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 2px; height: 100%; }
+  .t-grid12 span { background: var(--line); border-radius: 1px; }
+  .t-check i { display: flex; align-items: center; gap: 3px; margin: 3px 0; }
+  .t-check i::before { content: ""; width: 5px; height: 5px; border: 1px solid var(--line-strong); border-radius: 1px; }
+  .t-check i::after { content: ""; height: 2px; flex: 1; background: var(--line-strong); border-radius: 2px; }
+  .t-cornell { display: grid; grid-template-columns: 1fr 2fr; grid-template-rows: 3fr 1fr; gap: 2px; height: 100%; }
+  .t-cornell span { background: var(--line); border-radius: 1px; }
+  .t-cornell span:nth-child(3), .t-cornell span:nth-child(4) { grid-column: 1 / 3; }
+  .t-mesh { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 7px 7px; height: 100%; border-radius: 2px; }
+  .t-four { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; height: 100%; }
+  .t-four span { background: var(--line); border-radius: 1px; }
+  .t-tracker { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); gap: 1.5px; height: 100%; }
+  .t-tracker span { background: var(--line); border-radius: 1px; }
+  .t-blank { height: 100%; }
+
+  /* bottom mini toolbar */
+  .booktb { display: flex; justify-content: space-around; align-items: center; padding: 8px 6px 10px; background: var(--paper-2); border-top: 1px solid var(--line); flex: none; }
+  .booktb .b { font-size: 9px; font-weight: 700; color: var(--ink-3); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .booktb .b.on { color: var(--sec-month); }
+  .booktb .b i { font-family: var(--serif); font-size: 14px; font-style: normal; }
+
+  .notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); gap: 14px; margin-top: 28px; }
+  .note-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px 17px; }
+  .note-card h4 { margin: 0 0 7px; font-family: var(--serif); font-size: 15px; font-weight: 700; }
+  .note-card p { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+  .note-card .k { color: var(--sec-month); font-weight: 650; }
+
+  .foot { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+  .foot b { color: var(--ink-2); }
+  @media (max-width: 620px) { .wrap { padding: 40px 16px 72px; } .pgrid { grid-template-columns: repeat(2,1fr);} }
+</style>
+
+<div class="wrap">
+
+  <p class="eyebrow">iOS · 다이어리 스타일 시안 (Option B)</p>
+  <h1 class="logo">Plann<span class="dot">.</span></h1>
+  <p class="lede">
+    앱이 아니라, <b>진짜 종이 다이어리를 폰에 넣은 느낌</b>. 로그인하면 내 겉표지가 나타나고,
+    표지를 열면 스프링으로 묶인 속지가 펼쳐집니다. 원하는 속지를 골라 나만의 다이어리를 구성하세요.
+  </p>
+  <div class="meta-row">
+    <span class="chip"><b>책장</b> · 여러 다이어리</span>
+    <span class="chip"><b>겉표지</b> · 색상 선택</span>
+    <span class="chip"><b>속지 추가</b> · 월/주/일 외 다양한 양식</span>
+    <span class="chip">스프링 제본 · 색인 탭</span>
+    <span class="chip">종이 질감 · 손글씨 느낌</span>
+  </div>
+  <div class="callout">
+    <b>두 가지 방향을 나란히 검토 중입니다.</b> 기존 <b>Option A(앱 스타일)</b> 시안은 그대로 두었고, 이 페이지는 요청하신
+    <b>Option B(다이어리 스타일)</b>입니다. 마음에 드는 방향을 고르시면 그쪽으로 설계문서를 확정합니다.
+  </div>
+
+  <hr class="divider" />
+
+  <div class="sec-label"><span class="sec-num">화면</span><h2 class="sec-title">다이어리 구성 흐름</h2></div>
+  <p class="sec-desc">로그인 → 책장(여러 다이어리) → 한 권을 열면 겉표지(색상 선택) → 표지를 열면 속지. 속지는 스프링에 끼워지고, 오른쪽 색인 탭으로 연·월·주·일·노트를 넘깁니다. "속지 추가"에서 원하는 양식을 골라 넣습니다.</p>
+
+  <div class="gallery">
+
+    <!-- BOOKSHELF -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="shelf">
+          <div class="shelf-hd">내 책장</div>
+          <div class="shelf-sub">여러 권의 다이어리를 만들어 목적별로 나눠 쓰세요</div>
+          <div class="books">
+            <div class="mini-book" style="background:linear-gradient(135deg,#2A4670,#1C3155)"><span class="sp"></span><span class="st"></span><span class="tt"><b>2026 다이어리</b><small>My Diary</small></span></div>
+            <div class="mini-book" style="background:linear-gradient(135deg,#35553E,#243c2b)"><span class="sp"></span><span class="st"></span><span class="tt"><b>업무</b><small>Work</small></span></div>
+            <div class="mini-book" style="background:linear-gradient(135deg,#7A343E,#57232a)"><span class="sp"></span><span class="st"></span><span class="tt"><b>운동 기록</b><small>Fitness</small></span></div>
+            <div class="add-book"><span class="plus">＋</span>새 다이어리</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>책장 (Bookshelf)</b>여러 다이어리를 책장에 · 목적별로 추가</div>
+    </div>
+
+    <!-- COVER -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="coverwrap">
+          <div class="book">
+            <div class="spine"></div>
+            <div class="stitch"></div>
+            <div class="emboss">
+              <div class="yr">2026</div>
+              <div class="nm">Plann.</div>
+              <div class="sub">My Diary</div>
+            </div>
+            <div class="foil">ygygood</div>
+            <div class="band"></div>
+            <div class="pedge"></div>
+          </div>
+          <div class="cover-tools">
+            <div class="lbl">표지 색상</div>
+            <div class="swatches">
+              <span class="sw on" style="background:linear-gradient(135deg,#2A4670,#1C3155)"></span>
+              <span class="sw" style="background:linear-gradient(135deg,#35553E,#243c2b)"></span>
+              <span class="sw" style="background:linear-gradient(135deg,#7A343E,#57232a)"></span>
+              <span class="sw" style="background:linear-gradient(135deg,#B58A54,#916b3a)"></span>
+              <span class="sw" style="background:linear-gradient(135deg,#3B3A34,#26251f)"></span>
+              <span class="sw" style="background:linear-gradient(135deg,#B47C86,#8f5a64)"></span>
+              <span class="sw" style="background:linear-gradient(135deg,#C29A3E,#977527)"></span>
+            </div>
+            <div class="open-btn">다이어리 열기 ›</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>겉표지</b>로그인 직후 · 표지 색을 고르고 열기</div>
+    </div>
+
+    <!-- INSERT PICKER -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="picker">
+          <div class="picker-hd">
+            <div class="h">속지 추가</div>
+            <div class="s">연·월·주·일 + 무료 2장은 바로, ▶ 표시는 짧은 광고 보고 받기</div>
+          </div>
+          <div class="pgrid">
+            <div class="ins on"><div class="thumb"><div class="t-grid12"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="cap"><b>연간 플랜</b><span class="chk"></span></div></div>
+            <div class="ins on"><div class="thumb"><div class="t-grid7"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="cap"><b>먼슬리 플랜</b><span class="chk"></span></div></div>
+            <div class="ins on"><div class="thumb"><div class="t-lines"><i></i><i></i><i></i><i></i></div></div><div class="cap"><b>위클리 플랜</b><span class="chk"></span></div></div>
+            <div class="ins on"><div class="thumb"><div class="t-lines"><i></i><i></i><i></i><i></i><i></i></div></div><div class="cap"><b>데일리 노트</b><span class="chk"></span></div></div>
+            <div class="ins"><div class="thumb"><div class="t-check"><i></i><i></i><i></i><i></i></div></div><div class="cap"><b>체크리스트</b><span class="chk"></span></div></div>
+            <div class="ins"><div class="thumb"><div class="t-cornell"><span></span><span></span><span></span></div></div><div class="cap"><b>코넬 노트</b><span class="chk"></span></div></div>
+            <div class="ins"><div class="thumb"><div class="t-blank"></div></div><div class="cap"><b>무지 노트</b><span class="chk"></span></div></div>
+            <div class="ins"><div class="thumb"><div class="t-mesh"></div></div><div class="cap"><b>모눈 노트</b><span class="chk"></span></div></div>
+            <div class="ins"><div class="thumb"><div class="t-four"><span></span><span></span><span></span><span></span></div></div><div class="cap"><b>4칸 노트</b><span class="chk"></span></div></div>
+            <div class="ins"><div class="thumb"><div class="t-tracker"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="cap"><b>먼슬리 트래커</b><span class="chk"></span></div></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="device-cap"><b>속지 추가</b>무료 2장 → 이후 리워드 광고로 낱장 받기(▶)</div>
+    </div>
+
+    <!-- MONTHLY PAGE -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="paper">
+          <div class="spiral"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="tabs-side">
+            <div class="t y">연</div><div class="t m on">월</div><div class="t w">주</div><div class="t d">일</div><div class="t n">노트</div>
+          </div>
+          <div class="pagebody">
+            <div class="page-hd"><div class="h">July <em>2026</em></div><div class="nav">‹ 6 · 8 ›</div></div>
+            <div class="m-goal"><b>7월 목표</b> 프로젝트 킥오프 · 2kg 감량 · 책 2권</div>
+            <div class="mweek"><span class="s">S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+            <div class="mgrid">
+              <div class="mcell out"><span class="dn">28</span></div><div class="mcell out"><span class="dn">29</span></div><div class="mcell out"><span class="dn">30</span></div>
+              <div class="mcell"><span class="dn">1</span><span class="mk a">킥오프</span></div><div class="mcell"><span class="dn">2</span></div><div class="mcell"><span class="dn">3</span><span class="mk">치과</span></div><div class="mcell s"><span class="dn">4</span></div>
+              <div class="mcell s"><span class="dn">5</span></div><div class="mcell today"><span class="dn">6</span><span class="mk a">기획서</span></div><div class="mcell"><span class="dn">7</span><span class="mk a">리뷰</span></div><div class="mcell"><span class="dn">8</span><span class="mk">스터디</span></div><div class="mcell"><span class="dn">9</span></div><div class="mcell"><span class="dn">10</span><span class="mk r">회식</span></div><div class="mcell s"><span class="dn">11</span></div>
+              <div class="mcell s"><span class="dn">12</span></div><div class="mcell"><span class="dn">13</span></div><div class="mcell"><span class="dn">14</span><span class="mk a">발표</span></div><div class="mcell"><span class="dn">15</span></div><div class="mcell"><span class="dn">16</span></div><div class="mcell"><span class="dn">17</span><span class="mk">여행</span></div><div class="mcell s"><span class="dn">18</span></div>
+              <div class="mcell s"><span class="dn">19</span></div><div class="mcell"><span class="dn">20</span></div><div class="mcell"><span class="dn">21</span></div><div class="mcell"><span class="dn">22</span></div><div class="mcell"><span class="dn">23</span></div><div class="mcell"><span class="dn">24</span></div><div class="mcell s"><span class="dn">25</span></div>
+              <div class="mcell s"><span class="dn">26</span></div><div class="mcell"><span class="dn">27</span></div><div class="mcell"><span class="dn">28</span><span class="mk a">회고</span></div><div class="mcell"><span class="dn">29</span></div><div class="mcell"><span class="dn">30</span></div><div class="mcell"><span class="dn">31</span></div><div class="mcell out"><span class="dn">1</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="booktb"><div class="b"><i>▤</i>표지</div><div class="b on"><i>❏</i>속지</div><div class="b"><i>＋</i>추가</div><div class="b"><i>✎</i>오늘</div></div>
+      </div></div>
+      <div class="device-cap"><b>먼슬리 속지</b>스프링 제본 · 종이 달력 · 우측 색인 탭</div>
+    </div>
+
+    <!-- WEEKLY PAGE -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="paper">
+          <div class="spiral"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="tabs-side">
+            <div class="t y">연</div><div class="t m">월</div><div class="t w on">주</div><div class="t d">일</div><div class="t n">노트</div>
+          </div>
+          <div class="pagebody">
+            <div class="page-hd"><div class="h">Week 28 <em>7.6–7.12</em></div><div class="nav">‹ · ›</div></div>
+            <div class="w-goal"><div class="h">이번 주 목표</div><div class="g">기획서 1차 완성</div><div class="g">주 4회 운동</div></div>
+            <div class="wload"><span>↓ 템플릿 불러오기</span><span>＋ 할 일</span></div>
+            <div class="wday today"><div class="dh"><span class="d">6</span><span class="wd">MON</span><span class="cnt">2/3</span></div>
+              <div class="wtask"><span class="cb done"></span><span class="tx done">스탠드업</span></div>
+              <div class="wtask"><span class="cb"></span><span class="tx">기획서 2섹션</span><span class="dot" style="background:var(--sec-month)"></span></div>
+              <div class="wtask"><span class="cb"></span><span class="tx">러닝 5km</span><span class="dot" style="background:var(--sec-week)"></span></div>
+            </div>
+            <div class="wday"><div class="dh"><span class="d">7</span><span class="wd">TUE</span><span class="cnt">0/2</span></div>
+              <div class="wtask"><span class="cb"></span><span class="tx">디자인 리뷰</span><span class="dot" style="background:var(--sec-month)"></span></div>
+              <div class="wtask"><span class="cb"></span><span class="tx">장보기</span><span class="dot" style="background:var(--sec-week)"></span></div>
+            </div>
+            <div class="wday"><div class="dh"><span class="d">8</span><span class="wd">WED</span><span class="cnt">0/1</span></div>
+              <div class="wtask"><span class="cb"></span><span class="tx">영어 스터디 19:00</span><span class="dot" style="background:var(--sec-year)"></span></div>
+            </div>
+            <div class="wday"><div class="dh"><span class="d">9</span><span class="wd">THU</span><span class="cnt">0/0</span></div><div class="wempty">비어 있음</div></div>
+          </div>
+        </div>
+        <div class="booktb"><div class="b"><i>▤</i>표지</div><div class="b on"><i>❏</i>속지</div><div class="b"><i>＋</i>추가</div><div class="b"><i>✎</i>오늘</div></div>
+      </div></div>
+      <div class="device-cap"><b>위클리 속지</b>일별 할 일 · 템플릿 불러오기</div>
+    </div>
+
+    <!-- DAILY PAGE -->
+    <div class="device-block">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="icons">● ▂▄▆ ⬤</span></div>
+        <div class="paper">
+          <div class="spiral"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="tabs-side">
+            <div class="t y">연</div><div class="t m">월</div><div class="t w">주</div><div class="t d on">일</div><div class="t n">노트</div>
+          </div>
+          <div class="pagebody">
+            <div class="page-hd"><div class="h">Daily <em>MON</em></div><div class="nav">‹ 7.6 ›</div></div>
+            <div class="d-date"><span class="num">6</span><span class="wd">2026년 7월 · 월요일</span></div>
+            <div class="d-sect"><span class="sq" style="background:var(--sec-month)"></span>업무</div>
+            <div class="dtask"><span class="cb done"></span><span class="tx done">스탠드업 미팅</span></div>
+            <div class="dtask"><span class="cb"></span><span class="tx">기획서 초안 2섹션</span></div>
+            <div class="d-sect"><span class="sq" style="background:var(--sec-week)"></span>생활 · 공부</div>
+            <div class="dtask"><span class="cb"></span><span class="tx">저녁 5km 러닝</span></div>
+            <div class="dtask"><span class="cb"></span><span class="tx">영어 단어 30개</span></div>
+            <div class="d-sect">메모</div>
+            <div class="memo-lines">
+              <div class="ln"><span class="memo-hand">오전 집중이 잘 됐다. 내일 리뷰 준비 —</span></div>
+              <div class="ln"></div><div class="ln"></div>
+            </div>
+          </div>
+        </div>
+        <div class="booktb"><div class="b"><i>▤</i>표지</div><div class="b on"><i>❏</i>속지</div><div class="b"><i>＋</i>추가</div><div class="b"><i>✎</i>오늘</div></div>
+      </div></div>
+      <div class="device-cap"><b>데일리 속지</b>카테고리별 할 일 + 손글씨 메모</div>
+    </div>
+
+  </div>
+
+  <hr class="divider" />
+
+  <div class="sec-label"><span class="sec-num">원칙</span><h2 class="sec-title">다이어리 스타일의 규칙</h2></div>
+  <div class="notes-grid">
+    <div class="note-card"><h4>표지를 열면 시작</h4><p>로그인 후 <span class="k">내 겉표지</span>가 뜨고, 열면 스프링 제본된 속지로 들어갑니다. 표지 색은 언제든 설정에서 바꿀 수 있습니다.</p></div>
+    <div class="note-card"><h4>속지를 골라 구성</h4><p><span class="k">속지 추가</span>에서 연·월·주·일은 기본, 체크리스트·코넬·모눈·4칸·트래커 등 원하는 양식을 끼워 넣어 나만의 다이어리를 만듭니다.</p></div>
+    <div class="note-card"><h4>수익화 — 낱장 교환권</h4><p>확장 속지는 다이어리당 <span class="k">무료 2장</span>, 이후 추가는 <span class="k">짧은 광고 보고 받기</span>(리워드형). 배너 없음 · 개인화 광고 없음 · 계획 데이터는 전달되지 않습니다. 코어(연·월·주·일)와 iCloud 동기화는 항상 무료.</p></div>
+    <div class="note-card"><h4>색인 탭으로 넘기기</h4><p>오른쪽 <span class="k">색인 탭(연·월·주·일·노트)</span>을 눌러 섹션을 넘깁니다. 좌우 스와이프로 페이지(주/일)를 넘기는 종이 느낌.</p></div>
+    <div class="note-card"><h4>같은 데이터, 종이 위에</h4><p>겉모습은 종이지만 속은 Option A와 같은 데이터입니다. 일별 체크가 주·월·연 달성으로 <span class="k">자동 집계</span>되고 iCloud로 동기화됩니다.</p></div>
+    <div class="note-card"><h4>손으로 쓴 듯한 결</h4><p>세리프 제목, 종이 질감, 스프링·색인 탭·접힌 모서리로 <span class="k">실물 다이어리</span> 감성을 살렸습니다. 텍스트는 그대로 편집 가능한 디지털.</p></div>
+    <div class="note-card"><h4>템플릿 불러오기</h4><p>위클리 속지에서 <span class="k">불러오기</span>로 사전 정의한 반복 할 일을 지정 기간 동안 매주 채워 넣습니다.</p></div>
+  </div>
+
+  <div class="foot">
+    <b>다음 단계</b> — 이 다이어리 방향이 맞다면 색감(표지·종이 톤), 제본(스프링 vs 링 vs 밴드), 색인 탭 구성, 기본 속지 세트를 정해 주세요.
+    확정되면 <b>DESIGN.md</b>에 이 스타일을 반영하고 개발을 시작합니다.
+  </div>
+
+</div>
