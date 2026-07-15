@@ -25,7 +25,6 @@ struct NotePageView: View {
         case .cornell:  CornellEditor(page: page)
         case .fourPane: FourPaneEditor(page: page)
         case .checklist: ChecklistEditor(page: page)
-        case .tracker:  TrackerEditor(page: page)
         default:        EmptyView()   // 시간 페이지는 전용 뷰로 렌더(여기 오지 않음)
         }
     }
@@ -137,56 +136,6 @@ struct ChecklistEditor: View {
             .listRowBackground(Paper.bg)
         }
         .scrollContentBackground(.hidden)
-    }
-
-    private func bindingTitle(_ item: NoteItem) -> Binding<String> {
-        Binding(get: { item.title }, set: { item.title = $0 })
-    }
-}
-
-// 먼슬리 트래커: 습관 행 × 이번 달 일자 체크
-struct TrackerEditor: View {
-    @Environment(\.modelContext) private var ctx
-    @Bindable var page: NotePage
-
-    private var items: [NoteItem] { (page.items ?? []).sorted { $0.order < $1.order } }
-    private var daysInMonth: Int {
-        let cal = PlannCalendar.cal()
-        return cal.range(of: .day, in: .month, for: Date())?.count ?? 30
-    }
-
-    var body: some View {
-        ScrollView([.horizontal, .vertical]) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(PlannCalendar.format(Date(), "yyyy년 M월"))
-                    .font(.system(.subheadline, design: .serif).weight(.bold))
-                    .foregroundStyle(Paper.ink)
-                ForEach(items) { item in
-                    HStack(spacing: 4) {
-                        TextField(L("습관", "Habit"), text: bindingTitle(item))
-                            .font(.system(size: 12))
-                            .frame(width: 90, alignment: .leading)
-                            .foregroundStyle(Paper.ink)
-                        ForEach(1...daysInMonth, id: \.self) { day in
-                            let on = item.marks().contains(day)
-                            Button { item.toggleMark(day) } label: {
-                                RoundedRectangle(cornerRadius: 3)
-                                    .fill(on ? Paper.secNote : Paper.bg2)
-                                    .overlay(RoundedRectangle(cornerRadius: 3).stroke(Paper.lineStrong, lineWidth: 0.6))
-                                    .frame(width: 16, height: 16)
-                            }.buttonStyle(.plain)
-                        }
-                    }
-                }
-                Button {
-                    let it = NoteItem(title: "", order: items.count); it.page = page; ctx.insert(it)
-                } label: {
-                    Label(L("습관 추가", "Add habit"), systemImage: "plus.circle").foregroundStyle(Paper.secNote)
-                }
-                .padding(.top, 4)
-            }
-            .padding(12)
-        }
     }
 
     private func bindingTitle(_ item: NoteItem) -> Binding<String> {

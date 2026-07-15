@@ -92,9 +92,6 @@ struct TemplateEditSheet: View {
     @State private var categoryID: PersistentIdentifier?
     @State private var recurrence = Recurrence.weekly.rawValue
     @State private var weekdays: Set<Int> = [1]   // 1=월..7=일, 다중 선택
-    @State private var useRange = false
-    @State private var start = Date()
-    @State private var end = Calendar.current.date(byAdding: .month, value: 3, to: Date()) ?? Date()
 
     private var cats: [Category] { (diary.categories ?? []).sorted { $0.order < $1.order } }
     private var isNew: Bool { template == nil }
@@ -117,7 +114,7 @@ struct TemplateEditSheet: View {
                         }
                     }
                 }
-                Section(L("주기", "Repeat")) {
+                Section {
                     Picker(L("주기", "Repeat"), selection: $recurrence) {
                         ForEach(Recurrence.allCases) { r in
                             Text(L(r.label, engLabel(r))).tag(r.rawValue)
@@ -126,18 +123,11 @@ struct TemplateEditSheet: View {
                     if needsWeekday {
                         WeekdayChips(selection: $weekdays)
                     }
-                }
-                Section {
-                    Toggle(L("기간 지정", "Set period"), isOn: $useRange)
-                    if useRange {
-                        DatePicker(L("시작", "Start"), selection: $start, displayedComponents: .date)
-                        DatePicker(L("종료", "End"), selection: $end, in: start..., displayedComponents: .date)
-                    }
                 } header: {
-                    Text(L("기간", "Period"))
+                    Text(L("주기", "Repeat"))
                 } footer: {
-                    Text(L("기간을 지정하지 않으면 불러올 때 그 주부터 1년간 반복됩니다.",
-                           "Without a period, loading repeats for one year from that week."))
+                    Text(L("주간에서 '불러오기'하면 그 주에만 추가됩니다.",
+                           "Loading in a week adds tasks to that week only."))
                 }
             }
             .scrollContentBackground(.hidden)
@@ -173,9 +163,6 @@ struct TemplateEditSheet: View {
         recurrence = t.recurrence
         let eff = t.effectiveWeekdays
         weekdays = eff.isEmpty ? [1] : Set(eff)
-        if let s = t.startDate, let e = t.endDate {
-            useRange = true; start = s; end = e
-        }
     }
 
     private func save() {
@@ -185,8 +172,8 @@ struct TemplateEditSheet: View {
         target.weekdaysMask = needsWeekday ? WeekdayMask.encode(weekdays) : 0
         target.weekday = needsWeekday ? weekdays.min() : nil   // 구버전 CloudKit 호환 미러링
         target.category = categoryID.flatMap { cid in cats.first { $0.persistentModelID == cid } }
-        target.startDate = useRange ? PlannCalendar.startOfDay(start) : nil
-        target.endDate = useRange ? PlannCalendar.startOfDay(end) : nil
+        target.startDate = nil   // 기간 기능 제거 — 불러오기는 그 주만 반영
+        target.endDate = nil
         if isNew {
             target.order = diary.templates?.count ?? 0
             target.diary = diary
@@ -223,8 +210,8 @@ struct TemplateLoadSheet: View {
                 )
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text(L("이번 주부터 각 템플릿의 기간이 끝날 때까지 반복 추가됩니다.",
-                               "Repeats from this week until each template’s period ends."))
+                        Text(L("선택한 템플릿이 이번 주에만 추가됩니다.",
+                               "Selected templates are added to this week only."))
                             .font(.footnote)
                             .foregroundStyle(Paper.ink2)
                             .padding(.bottom, 2)

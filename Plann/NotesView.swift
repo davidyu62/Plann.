@@ -10,7 +10,7 @@ extension Diary {
         let page = NotePage(kind: kind.rawValue, title: kind.isTimePage ? "" : kind.title)
         page.anchorDate = anchor
         page.diary = self
-        if kind == .checklist || kind == .tracker {
+        if kind == .checklist {
             let item = NoteItem(title: "", order: 0)
             item.page = page
             ctx.insert(item)
@@ -481,16 +481,6 @@ struct InsertThumb: View {
                 VStack(spacing: 4) {
                     HStack(spacing: 4) { RoundedRectangle(cornerRadius: 2).fill(Paper.line); RoundedRectangle(cornerRadius: 2).fill(Paper.line) }
                     HStack(spacing: 4) { RoundedRectangle(cornerRadius: 2).fill(Paper.line); RoundedRectangle(cornerRadius: 2).fill(Paper.line) }
-                }.padding(12)
-            case .tracker:
-                VStack(spacing: 3) {
-                    ForEach(0..<4, id: \.self) { _ in
-                        HStack(spacing: 3) {
-                            ForEach(0..<6, id: \.self) { _ in
-                                RoundedRectangle(cornerRadius: 1).fill(Paper.line).aspectRatio(1, contentMode: .fit)
-                            }
-                        }
-                    }
                 }.padding(12)
             }
         }

@@ -278,29 +278,16 @@ extension TaskTemplate {
     }
 }
 
-// 체크리스트 항목 / 트래커 습관 행
+// 체크리스트 항목
 @Model final class NoteItem {
     var title: String = ""
     var done: Bool = false       // 체크리스트
-    var marksCSV: String = ""    // 트래커: 체크된 일자 "3,5,12"
+    var marksCSV: String = ""    // [레거시] 옛 트래커 마크(제거됨). 스토어 호환용으로 필드만 유지
     var order: Int = 0
     var page: NotePage?
 
     init(title: String, order: Int = 0) {
         self.title = title
         self.order = order
-    }
-
-    // 트래커용 마크 헬퍼
-    func marks() -> Set<Int> {
-        Set(marksCSV.split(separator: ",").compactMap { Int($0) })
-    }
-    func setMarks(_ s: Set<Int>) {
-        marksCSV = s.sorted().map(String.init).joined(separator: ",")
-    }
-    func toggleMark(_ day: Int) {
-        var s = marks()
-        if s.contains(day) { s.remove(day) } else { s.insert(day) }
-        setMarks(s)
     }
 }
