@@ -39,8 +39,8 @@ struct GoalRow: View {
                 CheckBox(isDone: isDone, color: color, size: checkSize)
             }
             .buttonStyle(.plain)
-            // 텍스트를 누르면 수정·삭제 창이 열린다(길게 누르기 메뉴도 지원).
-            Button(action: onEdit) {
+            // 텍스트(행)를 누르면 체크가 토글된다. 수정·삭제는 오른쪽 ⋯ 메뉴(및 길게 누르기)로.
+            Button(action: onToggle) {
                 HStack(spacing: 0) {
                     Text(title)
                         .font(font)
@@ -52,9 +52,19 @@ struct GoalRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Image(systemName: "ellipsis")
-                .font(.caption2)
-                .foregroundStyle(Paper.ink3)
+            Menu {
+                Button { onEdit() } label: { Label(L("수정", "Edit"), systemImage: "pencil") }
+                Button(role: .destructive) { onDelete() } label: {
+                    Label(L("삭제", "Delete"), systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.caption2)
+                    .foregroundStyle(Paper.ink3)
+                    .frame(width: 30, height: 30)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         }
         .padding(.vertical, 2)
         .contextMenu {
