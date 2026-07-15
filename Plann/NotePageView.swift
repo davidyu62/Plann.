@@ -5,7 +5,7 @@ struct NotePageView: View {
     @Environment(\.modelContext) private var ctx
     @Bindable var page: NotePage
 
-    private var kind: PageKind { PageKind(rawValue: page.kind) ?? .blank }
+    private var kind: PageKind { PageKind(rawValue: page.kind) ?? .checklist }
 
     var body: some View {
         ZStack {
@@ -20,89 +20,9 @@ struct NotePageView: View {
     @ViewBuilder
     private var editor: some View {
         switch kind {
-        case .blank:    BlankEditor(page: page, grid: false)
-        case .grid:     BlankEditor(page: page, grid: true)
-        case .cornell:  CornellEditor(page: page)
-        case .fourPane: FourPaneEditor(page: page)
         case .checklist: ChecklistEditor(page: page)
         default:        EmptyView()   // 시간 페이지는 전용 뷰로 렌더(여기 오지 않음)
         }
-    }
-}
-
-// 무지 / 모눈
-struct BlankEditor: View {
-    @Bindable var page: NotePage
-    var grid: Bool
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            if grid { GridPattern().opacity(0.7) }
-            TextEditor(text: $page.text)
-                .font(.system(size: 15, design: .serif))
-                .foregroundStyle(Paper.ink)
-                .scrollContentBackground(.hidden)
-                .padding(12)
-        }
-    }
-}
-
-// 코넬 노트: 단서 / 본문 / 요약
-struct CornellEditor: View {
-    @Bindable var page: NotePage
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                VStack(alignment: .leading) {
-                    Text(L("단서", "Cue")).font(.caption2.weight(.bold)).foregroundStyle(Paper.ink3)
-                    TextEditor(text: $page.cue)
-                        .font(.system(size: 13, design: .serif)).foregroundStyle(Paper.ink)
-                        .scrollContentBackground(.hidden)
-                }
-                .padding(8)
-                .frame(width: 110)
-                Rectangle().fill(Paper.lineStrong).frame(width: 1)
-                VStack(alignment: .leading) {
-                    Text(L("본문", "Notes")).font(.caption2.weight(.bold)).foregroundStyle(Paper.ink3)
-                    TextEditor(text: $page.text)
-                        .font(.system(size: 13, design: .serif)).foregroundStyle(Paper.ink)
-                        .scrollContentBackground(.hidden)
-                }
-                .padding(8)
-            }
-            Rectangle().fill(Paper.lineStrong).frame(height: 1)
-            VStack(alignment: .leading) {
-                Text(L("요약", "Summary")).font(.caption2.weight(.bold)).foregroundStyle(Paper.ink3)
-                TextEditor(text: $page.summary)
-                    .font(.system(size: 13, design: .serif)).foregroundStyle(Paper.ink)
-                    .scrollContentBackground(.hidden)
-            }
-            .padding(8)
-            .frame(height: 130)
-        }
-    }
-}
-
-// 4칸 노트
-struct FourPaneEditor: View {
-    @Bindable var page: NotePage
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                pane($page.q1); Rectangle().fill(Paper.lineStrong).frame(width: 1); pane($page.q2)
-            }
-            Rectangle().fill(Paper.lineStrong).frame(height: 1)
-            HStack(spacing: 0) {
-                pane($page.q3); Rectangle().fill(Paper.lineStrong).frame(width: 1); pane($page.q4)
-            }
-        }
-    }
-    private func pane(_ text: Binding<String>) -> some View {
-        TextEditor(text: text)
-            .font(.system(size: 13, design: .serif))
-            .foregroundStyle(Paper.ink)
-            .scrollContentBackground(.hidden)
-            .padding(8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

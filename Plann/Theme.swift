@@ -63,8 +63,8 @@ enum Palette {
 // rawValue 주의: 기존 노트 속지(NotePage.kind에 저장된 0~5)를 보존하기 위해 노트는 0~5 그대로 두고
 // 시간 페이지(연·월·주·일)를 6~9에 덧붙인다. UI 노출 순서는 `catalog`(시간 → 노트)로 별도 관리.
 enum PageKind: Int, CaseIterable, Identifiable {
-    // 노트 양식 (기존 rawValue 유지. rawValue 5 = 옛 먼슬리 트래커, 제거됨)
-    case checklist = 0, cornell = 1, blank = 2, grid = 3, fourPane = 4
+    // 노트 양식 (체크리스트만 유지. rawValue 1~5 = 제거된 코넬·무지·모눈·4칸·트래커, 결번)
+    case checklist = 0
     // 시간 페이지 (신규)
     case yearly = 6, monthly = 7, weekly = 8, daily = 9
 
@@ -77,7 +77,7 @@ enum PageKind: Int, CaseIterable, Identifiable {
 
     // 카탈로그/개요 노출 순서 (시간 페이지 먼저, 그다음 노트 양식)
     static let catalog: [PageKind] = [.yearly, .monthly, .weekly, .daily,
-                                      .checklist, .cornell, .blank, .grid, .fourPane]
+                                      .checklist]
 
     // 짧은 라벨 (개요·썸네일 배지)
     var shortLabel: String {
@@ -87,10 +87,6 @@ enum PageKind: Int, CaseIterable, Identifiable {
         case .weekly: return L("주", "W")
         case .daily: return L("일", "D")
         case .checklist: return L("체크", "List")
-        case .cornell: return L("코넬", "Cornell")
-        case .blank: return L("무지", "Blank")
-        case .grid: return L("모눈", "Grid")
-        case .fourPane: return L("4칸", "4-pane")
         }
     }
 
@@ -101,10 +97,6 @@ enum PageKind: Int, CaseIterable, Identifiable {
         case .weekly: return L("위클리", "Weekly")
         case .daily: return L("데일리", "Daily")
         case .checklist: return L("체크리스트", "Checklist")
-        case .cornell: return L("코넬 노트", "Cornell")
-        case .blank: return L("무지 노트", "Blank")
-        case .grid: return L("모눈 노트", "Grid")
-        case .fourPane: return L("4칸 노트", "Four-pane")
         }
     }
 
@@ -115,10 +107,6 @@ enum PageKind: Int, CaseIterable, Identifiable {
         case .weekly: return "calendar.day.timeline.left"
         case .daily: return "sun.max"
         case .checklist: return "checklist"
-        case .cornell: return "rectangle.split.2x1"
-        case .blank: return "doc"
-        case .grid: return "grid"
-        case .fourPane: return "rectangle.split.2x2"
         }
     }
 

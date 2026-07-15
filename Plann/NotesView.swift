@@ -24,7 +24,7 @@ extension Diary {
         // 자기보다 뒤 시점의 첫 페이지 앞에 끼운다. 없으면 맨 끝.
         var insertAt = existing.count
         for (i, p) in existing.enumerated() {
-            let k = PageKind(rawValue: p.kind) ?? .blank
+            let k = PageKind(rawValue: p.kind) ?? .checklist
             if (k.sortDate(for: p.anchorDate), k.sortTier) > newKey { insertAt = i; break }
         }
         var arr = existing
@@ -467,20 +467,6 @@ struct InsertThumb: View {
                             RoundedRectangle(cornerRadius: 1).fill(Paper.lineStrong).frame(height: 3)
                         }
                     }
-                }.padding(12)
-            case .cornell:
-                HStack(spacing: 4) {
-                    RoundedRectangle(cornerRadius: 2).fill(Paper.line).frame(width: w * 0.28)
-                    RoundedRectangle(cornerRadius: 2).fill(Paper.line)
-                }.padding(12)
-            case .blank:
-                RoundedRectangle(cornerRadius: 3).fill(Paper.line).padding(14)
-            case .grid:
-                GridPattern().padding(12)
-            case .fourPane:
-                VStack(spacing: 4) {
-                    HStack(spacing: 4) { RoundedRectangle(cornerRadius: 2).fill(Paper.line); RoundedRectangle(cornerRadius: 2).fill(Paper.line) }
-                    HStack(spacing: 4) { RoundedRectangle(cornerRadius: 2).fill(Paper.line); RoundedRectangle(cornerRadius: 2).fill(Paper.line) }
                 }.padding(12)
             }
         }

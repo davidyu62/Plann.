@@ -199,7 +199,7 @@ struct DiaryContainerView: View {
     private var currentPill: some View {
         let idx = currentIndex
         let p = pages[idx]
-        let kind = PageKind(rawValue: p.kind) ?? .blank
+        let kind = PageKind(rawValue: p.kind) ?? .checklist
         return Button { showJump = true } label: {
             HStack(spacing: 7) {
                 Image(systemName: kind.icon).font(.system(size: 12, weight: .bold)).foregroundStyle(kind.color)
@@ -309,14 +309,14 @@ struct DiaryContainerView: View {
     }
 
     private func pageLabel(_ p: NotePage) -> String {
-        let kind = PageKind(rawValue: p.kind) ?? .blank
+        let kind = PageKind(rawValue: p.kind) ?? .checklist
         if kind.isTimePage { return kind.periodLabel(for: p.anchorDate) }
         return p.title.isEmpty ? kind.title : p.title
     }
 
     @ViewBuilder
     private func pageBody(_ page: NotePage) -> some View {
-        let kind = PageKind(rawValue: page.kind) ?? .blank
+        let kind = PageKind(rawValue: page.kind) ?? .checklist
         let anchor = Binding(get: { page.anchorDate }, set: { page.anchorDate = $0 })
         switch kind {
         case .yearly:
@@ -403,7 +403,7 @@ struct PageOverviewSheet: View {
         NavigationStack {
             List {
                 ForEach(pages) { p in
-                    let kind = PageKind(rawValue: p.kind) ?? .blank
+                    let kind = PageKind(rawValue: p.kind) ?? .checklist
                     Button {
                         selectedPageID = p.persistentModelID
                         dismiss()
@@ -486,7 +486,7 @@ struct PageJumpSheet: View {
                 ForEach(groups) { g in
                     DisclosureGroup(isExpanded: binding(for: g.id)) {
                         ForEach(g.pages) { p in
-                            let kind = PageKind(rawValue: p.kind) ?? .blank
+                            let kind = PageKind(rawValue: p.kind) ?? .checklist
                             Button {
                                 selectedPageID = p.persistentModelID
                                 dismiss()
@@ -552,7 +552,7 @@ struct PageJumpSheet: View {
     private var groups: [PageGroup] {
         var buckets: [String: (title: String, sort: Int, pages: [NotePage])] = [:]
         for p in pages {
-            let kind = PageKind(rawValue: p.kind) ?? .blank
+            let kind = PageKind(rawValue: p.kind) ?? .checklist
             let id: String, title: String, sort: Int
             if !kind.isTimePage {
                 id = "notes"; title = L("노트", "Notes"); sort = Int.max
