@@ -101,7 +101,8 @@ struct MonthlyView: View {
                     isSelected: selectedDay.map { PlannCalendar.isSameDay($0, d) } ?? false,
                     taskCount: dayTasks.count,
                     doneCount: dayTasks.filter { $0.isDone }.count,
-                    eventColors: dayEvents.prefix(2).map { Color(hex: $0.colorHex) }
+                    eventColors: dayEvents.prefix(2).map { Color(hex: $0.colorHex) },
+                    holidayName: Holidays.name(for: d)
                 )
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -146,6 +147,13 @@ struct MonthlyView: View {
                     Text(PlannCalendar.format(d, "M월 d일 (E)"))
                         .font(.system(.subheadline, design: .serif).weight(.bold))
                         .foregroundStyle(Paper.ink)
+                    if let h = Holidays.name(for: d) {
+                        Text(h)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Paper.redMargin)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Capsule().fill(Paper.redMargin.opacity(0.12)))
+                    }
                     Spacer()
                     Button { onOpenDay(d) } label: {
                         Image(systemName: "arrow.up.right.square")
@@ -252,13 +260,22 @@ struct MonthDayCell: View {
     let taskCount: Int
     let doneCount: Int
     var eventColors: [Color] = []
+    var holidayName: String? = nil
 
     private var isToday: Bool { PlannCalendar.isToday(date) }
     private var isSunday: Bool { PlannCalendar.isSunday(date) }
+    private var isHoliday: Bool { holidayName != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             dayNumber
+            if let h = holidayName {
+                Text(h)
+                    .font(.system(size: 7, weight: .semibold))
+                    .foregroundStyle(Paper.redMargin)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
             eventBars
             dots
             Spacer(minLength: 0)
@@ -294,7 +311,7 @@ struct MonthDayCell: View {
 
     private var numberColor: Color {
         if isToday { return .white }
-        if isSunday { return Paper.redMargin }
+        if isSunday || isHoliday { return Paper.redMargin }
         return Paper.ink
     }
 
