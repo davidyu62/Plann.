@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plann. — 연·월·주·일 플래너</title>
+<meta name="description" content="연간 목표를 월·주·일로 나누고 매일 실행을 체크하는 로컬 우선 플래너. Plann.">
+<style>
+  :root{
+    --bg:#f3efe3; --card:#faf7ef; --ink:#2b2823; --ink2:#5b554a; --ink3:#8b8577;
+    --line:#e2dccb; --accent:#2a4670; --accent2:#35553e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#17150f; --card:#201d16; --ink:#ece7da; --ink2:#b9b2a1; --ink3:#8a8474;
+      --line:#332e22; --accent:#8fb0e6; --accent2:#9ec6ac; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:56px 22px 80px}
+  header{text-align:center;margin-bottom:46px}
+  .logo{font-size:44px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .logo .dot{color:var(--accent)}
+  .tag{margin-top:10px;color:var(--ink2);font-size:17px}
+  .tag-en{color:var(--ink3);font-size:14px;margin-top:2px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:26px 26px;margin:18px 0}
+  h2{font-size:19px;margin:0 0 14px;color:var(--ink)}
+  h2 .en{font-size:13px;color:var(--ink3);font-weight:500;margin-left:6px}
+  ul{margin:0;padding-left:20px}
+  li{margin:7px 0;color:var(--ink2)}
+  li b{color:var(--ink);font-weight:600}
+  a{color:var(--accent);text-decoration:none;font-weight:600}
+  a:hover{text-decoration:underline}
+  .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+  .btn{display:inline-block;padding:11px 18px;border:1px solid var(--line);
+    border-radius:999px;background:var(--bg);color:var(--ink)}
+  .muted{color:var(--ink3);font-size:13px}
+  footer{text-align:center;margin-top:40px;color:var(--ink3);font-size:13px}
+  code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Plann<span class="dot">.</span></div>
+    <div class="tag">연·월·주·일 계획을 세우고 매일 실행을 체크하는 플래너</div>
+    <div class="tag-en">Plan your year to day, and check off what you actually do.</div>
+  </header>
+
+  <section>
+    <h2>주요 기능 <span class="en">Features</span></h2>
+    <ul>
+      <li><b>4단계 계획</b> — 연간 목표 → 월간 → 주간 → 오늘 할 일</li>
+      <li><b>주간 속지</b> — 요일별 할 일, 주간 목표, 템플릿 불러오기</li>
+      <li><b>월간 달력</b> — 대한민국 공휴일·대체공휴일 반영</li>
+      <li><b>오늘 화면</b> — 완료율 링으로 하루 실행률 확인</li>
+      <li><b>일정 + 알림</b> — 시작·종료 시간과 원하는 시각 알림</li>
+      <li><b>여러 다이어리</b> · 카테고리 색 관리 · 라이트/다크 · 한국어/영어</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>개인정보 <span class="en">Privacy</span></h2>
+    <p style="margin:0 0 6px;color:var(--ink2)">
+      Plann.은 <b>로컬 우선(local-first)</b> 앱입니다. 자체 서버가 없으며, 계획 데이터는 사용자의 기기와 iCloud(본인 Apple ID)에만 저장·동기화됩니다.
+    </p>
+    <p class="muted" style="margin:0 0 12px">
+      Local-first: no servers of our own. Your data stays on your device and your iCloud.
+    </p>
+    <div class="row">
+      <a class="btn" href="./privacy.html">개인정보 처리방침 / Privacy Policy →</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>지원 / 문의 <span class="en">Support</span></h2>
+    <p style="margin:0;color:var(--ink2)">
+      문의·버그 제보는 이메일로 보내주세요.<br>
+      For support or bug reports, please email us.
+    </p>
+    <div class="row">
+      <a class="btn" href="mailto:ygygood@gmail.com">ygygood@gmail.com</a>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 Plann. · <a href="mailto:ygygood@gmail.com">ygygood@gmail.com</a>
+  </footer>
+</div>
+</body>
+</html>
