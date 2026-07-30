@@ -112,6 +112,7 @@ enum Recurrence: Int, CaseIterable, Identifiable {
 
 // MARK: - PlanEvent (개인일정 · 약속 등)  ※ 할 일(PlanTask)과 별개: 특정 기간에 일어나는 이벤트
 @Model final class PlanEvent {
+    var id: UUID = UUID()            // 로컬 알림 식별자 등에 쓰는 안정적 식별자
     var title: String = ""
     var startDate: Date = Date()     // 시작 일시(종일이면 날짜만 의미)
     var endDate: Date = Date()       // 종료 일시(기간 일정이면 시작과 다른 날). 단일이면 시작과 같은 날.
@@ -119,6 +120,8 @@ enum Recurrence: Int, CaseIterable, Identifiable {
     var colorHex: String = "2A4670"  // 사용자가 고른 구분 색
     var note: String = ""
     var createdAt: Date = Date()
+    // 로컬 알림 발화 절대 시각. nil=알림 없음.
+    var reminderDate: Date? = nil
     var diary: Diary?
 
     init(title: String, startDate: Date, endDate: Date, isAllDay: Bool = true, colorHex: String = "2A4670") {

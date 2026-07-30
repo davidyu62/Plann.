@@ -1,11 +1,14 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 @main
 struct PlannApp: App {
     let container: ModelContainer
 
     init() {
+        // 로컬 알림 표시 델리게이트(포그라운드에서도 배너 노출)
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
         let schema = Schema([
             Diary.self, Category.self, PlanTask.self,
             YearlyGoal.self, MonthlyGoal.self, WeeklyGoal.self,
@@ -36,6 +39,11 @@ struct PlannApp: App {
         } catch {
             fatalError("ModelContainer 생성 실패: \(error)")
         }
+
+        #if DEBUG
+        // App Store 스크린샷 하네스: PLANN_SHOT 이 있으면 로그인 우회 + 샘플 시드.
+        ScreenshotHarness.prepareIfNeeded(container: container)
+        #endif
     }
 
     var body: some Scene {
@@ -47,6 +55,7 @@ struct PlannApp: App {
 }
 
 struct RootView: View {
+    @Environment(\.modelContext) private var ctx
     @AppStorage("isLoggedIn") private var isLoggedIn = false
     @AppStorage("themeMode") private var themeMode = 0      // 0 시스템 · 1 White · 2 Black
     @AppStorage("appLanguage") private var appLanguage = 0  // 0 시스템 · 1 한국어 · 2 English
@@ -81,6 +90,11 @@ struct RootView: View {
         .preferredColorScheme(colorScheme)
         .environment(\.locale, locale ?? Locale.current)
         .environment(\.rewardProvider, rewardProvider)
-        .task { RewardGate.startAdsIfAvailable() }
+        .task {
+            RewardGate.startAdsIfAvailable()
+            // 앱 시작 시 알림 재조정(재설치·재부팅 후 유실 대비)
+            let events = (try? ctx.fetch(FetchDescriptor<PlanEvent>())) ?? []
+            NotificationScheduler.reconcile(events: events)
+        }
     }
 }

@@ -50,6 +50,10 @@ struct EventEditSheet: View {
     @State private var endTime = Date()
     @State private var note = ""
     @State private var colorHex = Palette.coverColors.first ?? "2A4670"
+    @State private var reminderEnabled = false
+    @State private var reminderDate = Date()   // DatePicker 바인딩(non-optional). 토글 OFF여도 마지막 고른 값 보존
+    @State private var suggestedOnce = false   // 기본 제안 시각을 1회만 세팅하기 위한 플래그
+    @State private var didLoad = false   // 초기 로드 중 자동 시간조정 방지
     @FocusState private var focused: Bool
 
     private var isEditing: Bool { event != nil }
@@ -75,21 +79,49 @@ struct EventEditSheet: View {
                                 .submitLabel(.done)
                         }
 
-                        // 종일 / 시간
-                        Toggle(isOn: $isAllDay.animation()) {
-                            Text(L("종일", "All-day"))
+                        // 시간 설정 (끄면 날짜만/종일, 켜면 시작·종료 시간 지정)
+                        Toggle(isOn: Binding(
+                            get: { !isAllDay },
+                            set: { isAllDay = !$0 }
+                        ).animation()) {
+                            Text(L("시간 설정", "Set time"))
                                 .font(.subheadline.weight(.semibold)).foregroundStyle(Paper.ink)
                         }
                         .tint(Paper.secMonth)
 
-                        // 시작 / 종료 (기간 일정: 종료 날짜를 시작보다 뒤로)
-                        VStack(alignment: .leading, spacing: 12) {
-                            dateTimeRow(L("시작", "Start"), date: $startDate, time: $startTime)
-                            dateTimeRow(L("종료", "End"), date: $endDate, time: $endTime)
+                        // 시작 / 종료 (Grid로 두 행의 날짜·시간 열 너비를 동일하게 정렬)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Grid(horizontalSpacing: 10, verticalSpacing: 12) {
+                                dateTimeRow(L("시작", "Start"), date: $startDate, time: $startTime)
+                                dateTimeRow(L("종료", "End"), date: $endDate, time: $endTime)
+                            }
                             if endDate < startDate {
                                 Text(L("종료가 시작보다 빠릅니다. 저장 시 시작과 같아집니다.",
                                        "End is before start; it will be set equal on save."))
                                     .font(.caption2).foregroundStyle(Paper.secDay)
+                            }
+                        }
+
+                        // 알림 (직접 시각 선택 · 토글 OFF = 알림 없음)
+                        VStack(alignment: .leading, spacing: 10) {
+                            Toggle(isOn: $reminderEnabled.animation()) {
+                                Text(L("알림", "Reminder"))
+                                    .font(.subheadline.weight(.semibold)).foregroundStyle(Paper.ink)
+                            }
+                            .tint(Paper.secMonth)
+
+                            if reminderEnabled {
+                                HStack {
+                                    DatePicker("", selection: $reminderDate, displayedComponents: [.date, .hourAndMinute])
+                                        .environment(\.calendar, PlannCalendar.displayCal())
+                                        .labelsHidden().tint(Paper.secMonth)
+                                    Spacer()
+                                }
+                                if reminderDate <= Date() {
+                                    Text(L("이미 지난 시각입니다. 저장해도 알림이 울리지 않습니다.",
+                                           "This time has already passed; no notification will fire."))
+                                        .font(.caption2).foregroundStyle(Paper.secDay)
+                                }
                             }
                         }
 
@@ -123,22 +155,42 @@ struct EventEditSheet: View {
         .presentationDragIndicator(.visible)
         .onAppear(perform: load)
         .onChange(of: startDate) { _, new in if endDate < new { endDate = new } }
+        // 시작시간을 고르면 종료시간을 자동으로 1시간 뒤로 맞춘다.(초기 로드 제외)
+        .onChange(of: startTime) { _, new in
+            guard didLoad else { return }
+            endTime = PlannCalendar.cal().date(byAdding: .hour, value: 1, to: new) ?? new
+        }
+        // 알림 토글을 처음 켤 때만 기본 제안 시각을 세팅(종일=시작일 09:00, 시간=시작 1시간 전).
+        .onChange(of: reminderEnabled) { _, on in
+            guard on, didLoad else { return }
+            // 토글을 켜는 즉시 알림 권한 요청(팝업). 앱이 iOS 설정 알림 목록에 등록되게 한다.
+            NotificationScheduler.requestAuthorizationIfNeeded()
+            guard !suggestedOnce else { return }
+            reminderDate = isAllDay
+                ? time(on: startDate, hour: 9, minute: 0)
+                : (PlannCalendar.cal().date(byAdding: .hour, value: -1, to: startTime) ?? startTime)
+            suggestedOnce = true
+        }
     }
 
     private func fieldLabel(_ t: String) -> some View {
         Text(t).font(.caption.weight(.bold)).foregroundStyle(Paper.ink3)
     }
 
+    @ViewBuilder
     private func dateTimeRow(_ label: String, date: Binding<Date>, time: Binding<Date>) -> some View {
-        HStack {
+        GridRow {
+            // 라벨 열: 남는 폭을 차지해 날짜·시간 열을 오른쪽으로 밀어낸다.
             Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(Paper.ink2)
-            Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
             DatePicker("", selection: date, displayedComponents: [.date])
-                .environment(\.calendar, PlannCalendar.cal())
+                .environment(\.calendar, PlannCalendar.displayCal())
                 .labelsHidden().tint(Paper.secMonth)
+                .gridColumnAlignment(.trailing)
             if !isAllDay {
                 DatePicker("", selection: time, displayedComponents: [.hourAndMinute])
                     .labelsHidden().tint(Paper.secMonth)
+                    .gridColumnAlignment(.trailing)
             }
         }
     }
@@ -179,13 +231,19 @@ struct EventEditSheet: View {
             endTime = e.endDate
             note = e.note
             colorHex = e.colorHex
+            reminderEnabled = e.reminderDate != nil
+            reminderDate = e.reminderDate ?? reminderDate
+            suggestedOnce = e.reminderDate != nil
         } else {
+            isAllDay = false   // 새 일정은 시간 설정을 켠 상태로 진입(시간 바로 등록 가능)
             startDate = PlannCalendar.startOfDay(defaultDate)
             endDate = startDate
             startTime = time(on: defaultDate, hour: 9, minute: 0)
             endTime = time(on: defaultDate, hour: 10, minute: 0)
+            reminderDate = time(on: defaultDate, hour: 9, minute: 0)
             focused = true
         }
+        didLoad = true
     }
 
     private func save() {
@@ -198,6 +256,7 @@ struct EventEditSheet: View {
         e.isAllDay = isAllDay
         e.colorHex = colorHex
         e.note = note
+        e.reminderDate = reminderEnabled ? reminderDate : nil
         if isAllDay {
             e.startDate = sDay
             e.endDate = eDay
@@ -209,11 +268,16 @@ struct EventEditSheet: View {
             e.diary = diary
             ctx.insert(e)
         }
+        NotificationScheduler.schedule(for: e)   // 신규/수정 공통(설정 없으면 내부에서 취소 처리)
         dismiss()
     }
 
     private func deleteEvent() {
-        if let e = event { ctx.delete(e) }
+        if let e = event {
+            let id = e.id
+            ctx.delete(e)
+            NotificationScheduler.cancel(eventID: id)
+        }
         dismiss()
     }
 

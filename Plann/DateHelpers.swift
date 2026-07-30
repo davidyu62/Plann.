@@ -27,6 +27,15 @@ enum PlannCalendar {
         return c
     }
 
+    // 사용자에게 보이는 그래픽 DatePicker 전용 달력. cal()과 동일하되
+    // firstWeekday만 표시 설정(displayWeekStart)을 따른다 → 선택기 달력의
+    // 요일 순서가 월간 달력과 일치한다. 주차 계산에는 쓰지 않는다.
+    static func displayCal() -> Calendar {
+        var c = cal()
+        c.firstWeekday = displayWeekStart
+        return c
+    }
+
     // date가 속한 "한 주"(월요일 시작)의 시작일. Calendar.firstWeekday에 의존하지 않고
     // planWeekStart로 직접 계산한다(런타임/로케일이 firstWeekday를 되돌리는 문제 회피).
     static func startOfWeek(_ date: Date) -> Date {

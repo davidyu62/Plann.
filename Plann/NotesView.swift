@@ -286,7 +286,7 @@ struct PeriodPickerSheet: View {
         case .daily:
             DatePicker("", selection: $date, displayedComponents: [.date])
                 .datePickerStyle(.graphical)
-                .environment(\.calendar, PlannCalendar.cal())   // 설정의 주 시작 요일 존중
+                .environment(\.calendar, PlannCalendar.displayCal())   // 설정의 주 시작 요일 존중
                 .tint(kind.color)
 
         default:

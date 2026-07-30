@@ -67,6 +67,13 @@ struct MonthlyView: View {
                PlannCalendar.year(of: Date()) == year {
                 selectedDay = PlannCalendar.startOfDay(Date())
             }
+            #if DEBUG
+            // 스크린샷 하네스: 시스템 날짜가 이 달이 아니어도 앵커 날짜를 선택해
+            // 하단 일정·할 일 패널이 채워져 보이도록 한다.
+            if ScreenshotHarness.isActive, selectedDay == nil {
+                selectedDay = PlannCalendar.startOfDay(date)
+            }
+            #endif
         }
     }
 

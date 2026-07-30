@@ -377,6 +377,16 @@ struct DiaryContainerView: View {
 
     // 진입 시 선택 페이지 결정 — "이어보기" 설정이 켜져 있으면 마지막으로 본 페이지로.
     private func restoreSelection() {
+        #if DEBUG
+        // 스크린샷 하네스: 지정된 종류의 시간 페이지를 자동 선택.
+        if ScreenshotHarness.isActive {
+            let kind = ScreenshotHarness.targetKind
+            if let p = pages.first(where: { $0.kind == kind.rawValue }) {
+                selectedPageID = p.persistentModelID
+                return
+            }
+        }
+        #endif
         if let id = selectedPageID, pages.contains(where: { $0.persistentModelID == id }) { return }
         if resumeLastPage,
            let match = pages.first(where: { $0.order == diary.lastOpenedPageOrder }) {

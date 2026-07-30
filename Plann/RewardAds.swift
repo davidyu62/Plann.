@@ -80,16 +80,15 @@ extension EnvironmentValues {
 
 // MARK: - 실제 AdMob 제공자 (Google Mobile Ads SDK 도입 시 자동 활성)
 // Info.plist(빌드 설정)에 GADApplicationIdentifier 필요 — 현재 앱 ID로 설정됨.
-// 지금은 구글 테스트 유닛을 써서 "테스트 광고"만 뜬다(본인 실제 광고 클릭 = 계정 정지). 출시 시 실제 유닛으로 교체.
+// 실제 리워드 유닛으로 교체됨(운영). ⚠️ 본인이 실제 광고를 클릭하면 AdMob 계정 정지 위험 → 실기기 확인 최소화.
 // API는 SDK 11.x의 GAD 접두 API(Prospero_app과 동일)로 맞춤.
 #if canImport(GoogleMobileAds)
 import GoogleMobileAds
 
 @MainActor
 final class AdRewardProvider: NSObject, RewardSlotProvider, GADFullScreenContentDelegate {
-    // 구글 공식 리워드 "테스트" 유닛 — 항상 테스트 광고. 출시 시 실제 유닛으로 교체:
-    //   운영 예) "ca-app-pub-4332007596408909/2471272740"
-    private static let rewardedUnitID = "ca-app-pub-3940256099942544/1712485313"
+    // 운영 리워드 유닛(AdMob 콘솔 발급). 형식=보상형(Rewarded) 확인됨. (콘솔상 이름은 "AddPage_Interstitial"이나 형식은 보상형)
+    private static let rewardedUnitID = "ca-app-pub-4332007596408909/1364032603"
     private var rewarded: GADRewardedAd?
     private var continuation: CheckedContinuation<RewardOutcome, Never>?
     private var didEarn = false

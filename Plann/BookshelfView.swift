@@ -55,6 +55,14 @@ struct BookshelfView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsView()
             }
+            #if DEBUG
+            // 스크린샷 하네스: 첫 다이어리를 자동으로 연다.
+            .onAppear {
+                if ScreenshotHarness.isActive, openDiary == nil, let first = diaries.first {
+                    openDiary = first
+                }
+            }
+            #endif
         }
     }
 
@@ -75,7 +83,9 @@ struct BookshelfView: View {
     }
 
     private func delete(_ d: Diary) {
+        let ids = (d.events ?? []).map(\.id)
         ctx.delete(d)
+        NotificationScheduler.cancel(eventIDs: ids)
     }
 }
 
