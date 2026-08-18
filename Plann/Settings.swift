@@ -58,14 +58,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Button(L("로그아웃", "Sign out"), role: .destructive) {
-                        UserDefaults.standard.set(false, forKey: "isLoggedIn")
-                        dismiss()
-                    }
-                }
-
-                Section {
-                    Button(L("탈퇴 (계정·데이터 삭제)", "Delete account & data"),
+                    Button(L("탈퇴", "Delete account"),
                            role: .destructive) {
                         showDeleteConfirm = true
                     }
