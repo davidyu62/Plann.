@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 // 가벼운 언어 헬퍼 — appLanguage: 0 시스템/1 한국어/2 English
 // (신규 화면은 L()로 한/영 모두 제공. 기존 화면 전면 번역은 순차 적용 예정)
@@ -14,6 +15,8 @@ func L(_ ko: String, _ en: String) -> String {
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var ctx
+    @State private var showDeleteConfirm = false
     @AppStorage("weekStartDay") private var weekStartDay = 2
     @AppStorage("autoRollover") private var autoRollover = false
     @AppStorage("resumeLastPage") private var resumeLastPage = true
@@ -60,6 +63,16 @@ struct SettingsView: View {
                         dismiss()
                     }
                 }
+
+                Section {
+                    Button(L("탈퇴 (계정·데이터 삭제)", "Delete account & data"),
+                           role: .destructive) {
+                        showDeleteConfirm = true
+                    }
+                } footer: {
+                    Text(L("모든 다이어리·할 일·메모가 이 기기와 iCloud에서 영구 삭제되며 되돌릴 수 없습니다.",
+                           "All diaries, tasks, and notes are permanently deleted from this device and iCloud. This cannot be undone."))
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Paper.bg.ignoresSafeArea())
@@ -70,7 +83,46 @@ struct SettingsView: View {
                     Button(L("완료", "Done")) { dismiss() }
                 }
             }
+            .confirmationDialog(
+                L("정말 탈퇴하시겠어요?", "Delete your account?"),
+                isPresented: $showDeleteConfirm,
+                titleVisibility: .visible
+            ) {
+                Button(L("탈퇴 · 전체 삭제", "Delete everything"), role: .destructive) {
+                    deleteAccount()
+                }
+                Button(L("취소", "Cancel"), role: .cancel) {}
+            } message: {
+                Text(L("모든 데이터가 영구 삭제되고 로그아웃됩니다. 이 작업은 되돌릴 수 없습니다.",
+                       "All data will be permanently deleted and you will be signed out. This cannot be undone."))
+            }
         }
+    }
+
+    // 탈퇴: 로컬/iCloud 데이터 전체 삭제 + 알림 취소 + 로그인 해제.
+    // 서버가 없어 계정 실체는 로컬 데이터이며, 삭제 후 로그인 화면으로 복귀한다.
+    private func deleteAccount() {
+        // 예약·전달된 로컬 알림 모두 취소
+        let center = UNUserNotificationCenter.current()
+        center.removeAllPendingNotificationRequests()
+        center.removeAllDeliveredNotifications()
+
+        // SwiftData 전 모델 삭제(배치 삭제 후 저장). 관계는 cascade로 함께 정리됨.
+        try? ctx.delete(model: Diary.self)
+        try? ctx.delete(model: Category.self)
+        try? ctx.delete(model: PlanTask.self)
+        try? ctx.delete(model: PlanEvent.self)
+        try? ctx.delete(model: YearlyGoal.self)
+        try? ctx.delete(model: MonthlyGoal.self)
+        try? ctx.delete(model: WeeklyGoal.self)
+        try? ctx.delete(model: TaskTemplate.self)
+        try? ctx.delete(model: DailyLog.self)
+        try? ctx.delete(model: NotePage.self)
+        try? ctx.delete(model: NoteItem.self)
+        try? ctx.save()
+
+        UserDefaults.standard.set(false, forKey: "isLoggedIn")
+        dismiss()
     }
 }
 
